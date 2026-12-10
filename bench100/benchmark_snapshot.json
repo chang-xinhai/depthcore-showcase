@@ -1,0 +1,2076 @@
+{
+  "generated_at": "2026-12-10T13:42:56Z",
+  "static_readonly": true,
+  "manifest": {
+    "name": "DepthCore-Bench-100",
+    "version": "1.0.0",
+    "description": "100-episode multi-simulator, metric-depth-centric benchmark tailored for DepthCore 3-System (S2 <-> S1 <-> S0) evaluation across Easy/Medium/Hard/Frontier tiers, reusing official graders from LIBERO-PRO 1.0, LIBERO-Dynamic, ManiSkill3, RoboDojo, and RoboARC.",
+    "design_principles": [
+      "Metric Depth Core: every track provides native metric depth + camera intrinsics/extrinsics and supports depth ablations (GT vs Stereo/NSL vs Mono-DAV2 vs No-Depth).",
+      "3-System Decoupling: stresses S2 semantic planning/disambiguation, S1 closed-loop 3D depth geometry/tracking/articulation, and S0 collision-free motion/IK.",
+      "Difficulty Stratification: 16 Easy (sanity & No-Depth collapse), 26 Medium (OOD/spatial/6-DoF), 48 Hard (dynamic drawers/microwaves/push/mm-insertion/tool-use), 10 Frontier (conveyor/sub-mm keyway/3D spatial puzzles).",
+      "Embodiment Compatibility: 84/100 single-arm 7-DoF Franka Panda (zero arm-model gap) + 16/100 RoboDojo ARX-X5 cross-embodiment precision & conveyor track."
+    ],
+    "tracks": {
+      "libero_pro1": {
+        "count": 20,
+        "simulator": "MuJoCo (robosuite)",
+        "robot": "franka_panda_7dof",
+        "depth_source": "native_mujoco_gt | foundation_stereo | dav2_mono | no_depth",
+        "seg_source": "gt | zero_prior",
+        "runner": "manipulation/libero_pro/run_pro1_unified.py",
+        "conda_env": "/data1/xinhai/projects/libero-dynamic-opt/envs/libero-dynamic",
+        "adapter_status": "ready_native"
+      },
+      "libero_dynamic": {
+        "count": 24,
+        "simulator": "MuJoCo (robosuite + dynamic friction carrier)",
+        "robot": "franka_panda_7dof",
+        "depth_source": "native_mujoco_gt | foundation_stereo | dav2_mono | no_depth",
+        "seg_source": "gt | zero_prior",
+        "runner": "manipulation/libero_dynamic/run_dynamic_adapter.py",
+        "conda_env": "/data1/xinhai/projects/libero-dynamic-opt/envs/libero-dynamic",
+        "adapter_status": "ready_native"
+      },
+      "maniskill3": {
+        "count": 24,
+        "simulator": "SAPIEN 3 / PhysX GPU",
+        "robot": "franka_panda_7dof_wristcam",
+        "depth_source": "native_sapien_int16_mm | no_depth | noisy",
+        "seg_source": "native_instance_seg | zero_prior",
+        "runner": "benchmarks/depthcore_bench100/adapters/maniskill3_bridge.py",
+        "conda_env": "/data1/xinhai/projects/depthcore-3system-dev/.envs/maniskill3",
+        "adapter_status": "ready_verified_live"
+      },
+      "robodojo": {
+        "count": 16,
+        "simulator": "Isaac Sim 5.1 / Isaac Lab 2.3",
+        "robot": "dual_arx_x5_6dof",
+        "depth_source": "native_distance_to_image_plane | nsl | tradsl | dav2_mono | rgb_only",
+        "seg_source": "zero_prior_sam3 | isaac_semantic",
+        "runner": "/data/xinhai/projects/DepthRSI/RoboDojo-official (via RoboDojoEnvBridge + curobo_planner)",
+        "conda_env": "/data1/xinhai/projects/DepthRSI/envs/RoboDojo-official",
+        "adapter_status": "needs_arx_x5_env_bridge"
+      },
+      "roboarc": {
+        "count": 16,
+        "simulator": "MuJoCo 3.14.0 + Nyx ray-traced RGB + MuJoCo raster depth (0.004mm median)",
+        "robot": "franka_panda_7dof_robotiq_2f85",
+        "depth_source": "native_mujoco_raster_float32_3cam",
+        "seg_source": "zero_prior_sam3 | depth_clustering (standard mode)",
+        "runner": "docker ghcr.io/mll-lab-nu/roboarc:2.2.0 (roboarc.make + EEPoseAction)",
+        "conda_env": "/data1/xinhai/projects/DepthRSI/envs/roboarc-harbor",
+        "adapter_status": "depth_and_eepose_verified_live_needs_docker_bridge"
+      }
+    },
+    "episodes": [
+      {
+        "id": "DC100-001",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_object_swap",
+        "task_id": 7,
+        "seed": 5,
+        "max_steps": 280,
+        "instruction": "pick the milk and place it in the basket",
+        "capabilities": [
+          "grasp",
+          "transport",
+          "ood_swap",
+          "depth_critical"
+        ],
+        "notes": "No-depth drops 10/10 -> 0/10 on Object Swap",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t07_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t07_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-002",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_object_swap",
+        "task_id": 0,
+        "seed": 5,
+        "max_steps": 280,
+        "instruction": "pick the alphabet soup and place it in the basket",
+        "capabilities": [
+          "grasp",
+          "transport",
+          "ood_swap",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t00_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t00_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-003",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_object_swap",
+        "task_id": 4,
+        "seed": 5,
+        "max_steps": 280,
+        "instruction": "pick the ketchup and place it in the basket",
+        "capabilities": [
+          "grasp",
+          "transport",
+          "ood_swap",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-004",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_goal_swap",
+        "task_id": 7,
+        "seed": 5,
+        "max_steps": 300,
+        "instruction": "turn on the stove",
+        "capabilities": [
+          "articulate_rotate",
+          "ood_swap"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t07_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t07_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-005",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_goal_swap",
+        "task_id": 8,
+        "seed": 5,
+        "max_steps": 300,
+        "instruction": "put the bowl on the plate",
+        "capabilities": [
+          "grasp_rim",
+          "transport",
+          "ood_swap"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t08_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t08_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-006",
+        "track": "libero_pro1",
+        "difficulty": "easy",
+        "suite": "libero_spatial_swap",
+        "task_id": 2,
+        "seed": 5,
+        "max_steps": 220,
+        "instruction": "pick the akita black bowl from table center and place it on the plate",
+        "capabilities": [
+          "spatial_disambig",
+          "grasp_rim",
+          "ood_swap"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t02_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t02_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-007",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_spatial_swap",
+        "task_id": 0,
+        "seed": 5,
+        "max_steps": 220,
+        "instruction": "pick the akita black bowl between the plate and the ramekin and place it on the plate",
+        "capabilities": [
+          "spatial_disambig",
+          "ood_swap"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t00_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t00_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-008",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_spatial_swap",
+        "task_id": 6,
+        "seed": 5,
+        "max_steps": 220,
+        "instruction": "pick the akita black bowl next to the cookies box and place it on the plate",
+        "capabilities": [
+          "spatial_disambig",
+          "ood_swap"
+        ],
+        "notes": "PRO1 formal200 V4: 2/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t06_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t06_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-009",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_10_swap",
+        "task_id": 0,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "put both the alphabet soup and the tomato sauce in the basket",
+        "capabilities": [
+          "long_horizon",
+          "multi_object",
+          "ood_swap"
+        ],
+        "notes": "PRO1 formal200 V4: 3/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t00_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t00_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-010",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_10_swap",
+        "task_id": 4,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+        "capabilities": [
+          "long_horizon",
+          "spatial_disambig",
+          "camera_frame"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-011",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_object_object",
+        "task_id": 7,
+        "seed": 5,
+        "max_steps": 280,
+        "instruction": "pick up the milk and place it in the basket (object perturbation)",
+        "capabilities": [
+          "ood_object_geometry",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t07_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t07_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-012",
+        "track": "libero_pro1",
+        "difficulty": "medium",
+        "suite": "libero_spatial_lan",
+        "task_id": 0,
+        "seed": 5,
+        "max_steps": 220,
+        "instruction": "language-perturbed spatial disambiguation task",
+        "capabilities": [
+          "ood_language",
+          "s2_grounding"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t00_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t00_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-013",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_10_swap",
+        "task_id": 9,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "put the yellow and white mug in the microwave and close it",
+        "capabilities": [
+          "articulate_hinge",
+          "cavity_insert",
+          "long_horizon"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 0/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t09_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t09_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-014",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_10_swap",
+        "task_id": 9,
+        "seed": 6,
+        "max_steps": 520,
+        "instruction": "put the yellow and white mug in the microwave and close it",
+        "capabilities": [
+          "articulate_hinge",
+          "cavity_insert",
+          "long_horizon"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 0/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t09_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t09_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-015",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_goal_swap",
+        "task_id": 3,
+        "seed": 5,
+        "max_steps": 300,
+        "instruction": "open the top layer of the drawer and put the bowl inside",
+        "capabilities": [
+          "articulate_slide",
+          "cavity_insert"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 1/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t03_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t03_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-016",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_10_swap",
+        "task_id": 2,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "turn on the stove and put the moka pot on it",
+        "capabilities": [
+          "articulate_rotate",
+          "long_horizon",
+          "grasp_irregular"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 1/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t02_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t02_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-017",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_10_swap",
+        "task_id": 5,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "pick up the book and place it in the back compartment of the caddy",
+        "capabilities": [
+          "slot_insertion",
+          "reorient",
+          "depth_critical"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 2/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-018",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_10_swap",
+        "task_id": 8,
+        "seed": 5,
+        "max_steps": 520,
+        "instruction": "put both moka pots on the stove",
+        "capabilities": [
+          "multi_object",
+          "tight_placement",
+          "grasp_irregular"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 2/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t08_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t08_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-019",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_spatial_swap",
+        "task_id": 4,
+        "seed": 5,
+        "max_steps": 220,
+        "instruction": "pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+        "capabilities": [
+          "occluded_cavity_grasp",
+          "clearance"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 2/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-020",
+        "track": "libero_pro1",
+        "difficulty": "hard",
+        "suite": "libero_goal_swap",
+        "task_id": 5,
+        "seed": 5,
+        "max_steps": 300,
+        "instruction": "push the plate to the front of the stove",
+        "capabilities": [
+          "contact_move",
+          "non_prehensile",
+          "camera_frame"
+        ],
+        "notes": "Known weakness: PRO1 formal200 V4 3/5",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-021",
+        "track": "libero_dynamic",
+        "difficulty": "easy",
+        "item_id": "libero_object_task01__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the cream cheese and place it in the basket",
+        "capabilities": [
+          "dynamic_tracking",
+          "grasp",
+          "transport"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t01_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t01_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-022",
+        "track": "libero_dynamic",
+        "difficulty": "easy",
+        "item_id": "libero_object_task06__l2__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the butter and place it in the basket",
+        "capabilities": [
+          "dynamic_tracking",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_object_t06_rgb.png",
+          "depth": "assets/previews/libero_libero_object_t06_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-023",
+        "track": "libero_dynamic",
+        "difficulty": "easy",
+        "item_id": "libero_goal_task01__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put the bowl on the stove",
+        "capabilities": [
+          "dynamic_tracking",
+          "grasp_rim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t01_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t01_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-024",
+        "track": "libero_dynamic",
+        "difficulty": "easy",
+        "item_id": "libero_goal_task08__l2__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put the bowl on the plate",
+        "capabilities": [
+          "dynamic_tracking",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t08_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t08_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-025",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_spatial_task00__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+        "capabilities": [
+          "dynamic_tracking",
+          "spatial_disambig"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t00_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t00_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-026",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_spatial_task02__l2__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the black bowl from table center and place it on the plate",
+        "capabilities": [
+          "dynamic_tracking",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t02_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t02_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-027",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_spatial_task06__l3__traj02",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the black bowl next to the cookie box and place it on the plate",
+        "capabilities": [
+          "dynamic_tracking",
+          "zigzag_l3",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t06_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t06_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-028",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_10_task01__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put both the cream cheese box and the butter in the basket",
+        "capabilities": [
+          "dynamic_tracking",
+          "multi_object"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t01_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t01_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-029",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_10_task04__l2__traj01",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+        "capabilities": [
+          "dynamic_tracking",
+          "multi_object",
+          "spatial_disambig"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-030",
+        "track": "libero_dynamic",
+        "difficulty": "medium",
+        "item_id": "libero_10_task07__l3__traj02",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put both the alphabet soup and the cream cheese box in the basket",
+        "capabilities": [
+          "dynamic_tracking",
+          "multi_object",
+          "zigzag_l3",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t07_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t07_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-031",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task03__l1__traj01",
+        "speed_mps": 0.06,
+        "seed": 0,
+        "init_state_id": 0,
+        "max_steps": 600,
+        "allow_formal_subset": true,
+        "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "drawer_cavity",
+          "overhang_clearance"
+        ],
+        "notes": "Primary dynamic failure class: Baseline 7.4%, V4 48.1%",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t03_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t03_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-032",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task03__l3__traj02",
+        "speed_mps": 0.09,
+        "seed": 0,
+        "init_state_id": 0,
+        "max_steps": 600,
+        "allow_formal_subset": true,
+        "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "drawer_cavity",
+          "high_speed_009"
+        ],
+        "notes": "Primary dynamic failure class at 0.09 m/s zigzag",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t03_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t03_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-033",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_goal_task03__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "open the top drawer and put the bowl inside",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "articulate_slide",
+          "cavity_insert"
+        ],
+        "notes": "Dev216 failure class: 0/6 (0%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t03_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t03_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-034",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_goal_task03__l2__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "open the top drawer and put the bowl inside",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "articulate_slide",
+          "high_speed_009"
+        ],
+        "notes": "Dev216 failure class: 0/6 (0%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t03_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t03_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-035",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_spatial_task04__l1__traj01",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "occluded_cavity_grasp"
+        ],
+        "notes": "Dev216 failure class: 2/6 (33%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-036",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_spatial_task04__l2__traj02",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "occluded_cavity_grasp",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_spatial_t04_rgb.png",
+          "depth": "assets/previews/libero_libero_spatial_t04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-037",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task09__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put the yellow and white mug in the microwave and close it",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "articulate_hinge",
+          "cavity_insert"
+        ],
+        "notes": "Dev216 failure class: 0/6 (0%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t09_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t09_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-038",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task09__l2__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put the yellow and white mug in the microwave and close it",
+        "capabilities": [
+          "dynamic_articulated_weakness",
+          "articulate_hinge",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t09_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t09_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-039",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task08__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put both moka pots on the stove",
+        "capabilities": [
+          "dynamic_tight_multiobj",
+          "grasp_irregular"
+        ],
+        "notes": "Dev216 failure class: 0/6 (0%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t08_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t08_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-040",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task08__l2__traj02",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "put both moka pots on the stove",
+        "capabilities": [
+          "dynamic_tight_multiobj",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t08_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t08_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-041",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_goal_task05__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "push the plate to the front of the stove",
+        "capabilities": [
+          "dynamic_non_prehensile",
+          "contact_move"
+        ],
+        "notes": "Dev216 failure class: 1/6 (16.7%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-042",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_goal_task05__l3__traj01",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "push the plate to the front of the stove",
+        "capabilities": [
+          "dynamic_non_prehensile",
+          "contact_move",
+          "zigzag_l3"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_goal_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_goal_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-043",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task05__l1__traj00",
+        "speed_mps": 0.06,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the book and place it in the back compartment of the caddy",
+        "capabilities": [
+          "dynamic_slot_insertion",
+          "reorient",
+          "depth_critical"
+        ],
+        "notes": "Dev216 failure class: 2/6 (33%)",
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-044",
+        "track": "libero_dynamic",
+        "difficulty": "hard",
+        "item_id": "libero_10_task05__l3__traj03",
+        "speed_mps": 0.09,
+        "seed": 7,
+        "init_state_id": 17,
+        "max_steps": 600,
+        "instruction": "pick up the book and place it in the back compartment of the caddy",
+        "capabilities": [
+          "dynamic_slot_insertion",
+          "zigzag_l3",
+          "high_speed_009"
+        ],
+        "previews": {
+          "rgb": "assets/previews/libero_libero_10_t05_rgb.png",
+          "depth": "assets/previews/libero_libero_10_t05_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-045",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PickCube-v1",
+        "seed": 0,
+        "max_steps": 150,
+        "instruction": "pick up the cube and move it to the goal position",
+        "capabilities": [
+          "cross_sim_sapien",
+          "grasp",
+          "transport"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PickCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_PickCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-046",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PickCube-v1",
+        "seed": 1,
+        "max_steps": 150,
+        "instruction": "pick up the cube and move it to the goal position",
+        "capabilities": [
+          "cross_sim_sapien",
+          "grasp",
+          "transport"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PickCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_PickCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-047",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PlaceSphere-v1",
+        "seed": 0,
+        "max_steps": 180,
+        "instruction": "pick up the sphere and place it into the bin",
+        "capabilities": [
+          "cross_sim_sapien",
+          "curved_grasp",
+          "cavity_place"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PlaceSphere-v1_rgb.png",
+          "depth": "assets/previews/ms3_PlaceSphere-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-048",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PlaceSphere-v1",
+        "seed": 1,
+        "max_steps": 180,
+        "instruction": "pick up the sphere and place it into the bin",
+        "capabilities": [
+          "cross_sim_sapien",
+          "curved_grasp",
+          "cavity_place"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PlaceSphere-v1_rgb.png",
+          "depth": "assets/previews/ms3_PlaceSphere-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-049",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PushCube-v1",
+        "seed": 0,
+        "max_steps": 150,
+        "instruction": "push the cube to the target goal region",
+        "capabilities": [
+          "cross_sim_sapien",
+          "contact_move",
+          "non_prehensile"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PushCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_PushCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-050",
+        "track": "maniskill3",
+        "difficulty": "easy",
+        "env_id": "PushCube-v1",
+        "seed": 1,
+        "max_steps": 150,
+        "instruction": "push the cube to the target goal region",
+        "capabilities": [
+          "cross_sim_sapien",
+          "contact_move",
+          "non_prehensile"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PushCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_PushCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-051",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "StackCube-v1",
+        "seed": 0,
+        "max_steps": 220,
+        "instruction": "pick up cubeA and stack it on top of cubeB",
+        "capabilities": [
+          "cross_sim_sapien",
+          "3d_stacking",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_StackCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_StackCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-052",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "StackCube-v1",
+        "seed": 1,
+        "max_steps": 220,
+        "instruction": "pick up cubeA and stack it on top of cubeB",
+        "capabilities": [
+          "cross_sim_sapien",
+          "3d_stacking",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_StackCube-v1_rgb.png",
+          "depth": "assets/previews/ms3_StackCube-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-053",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "LiftPegUpright-v1",
+        "seed": 0,
+        "max_steps": 220,
+        "instruction": "grasp the lying peg and stand it upright on the table",
+        "capabilities": [
+          "cross_sim_sapien",
+          "6dof_reorient",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_LiftPegUpright-v1_rgb.png",
+          "depth": "assets/previews/ms3_LiftPegUpright-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-054",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "LiftPegUpright-v1",
+        "seed": 1,
+        "max_steps": 220,
+        "instruction": "grasp the lying peg and stand it upright on the table",
+        "capabilities": [
+          "cross_sim_sapien",
+          "6dof_reorient",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_LiftPegUpright-v1_rgb.png",
+          "depth": "assets/previews/ms3_LiftPegUpright-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-055",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "PickSingleYCB-v1",
+        "seed": 0,
+        "max_steps": 220,
+        "instruction": "pick up the YCB object and lift it to the goal position",
+        "capabilities": [
+          "cross_sim_sapien",
+          "diverse_3d_geometry",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PickSingleYCB-v1_rgb.png",
+          "depth": "assets/previews/ms3_PickSingleYCB-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-056",
+        "track": "maniskill3",
+        "difficulty": "medium",
+        "env_id": "PickSingleYCB-v1",
+        "seed": 1,
+        "max_steps": 220,
+        "instruction": "pick up the YCB object and lift it to the goal position",
+        "capabilities": [
+          "cross_sim_sapien",
+          "diverse_3d_geometry",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PickSingleYCB-v1_rgb.png",
+          "depth": "assets/previews/ms3_PickSingleYCB-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-057",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PegInsertionSide-v1",
+        "seed": 0,
+        "max_steps": 300,
+        "instruction": "pick up the peg and insert it horizontally into the hole in the box",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PegInsertionSide-v1_rgb.png",
+          "depth": "assets/previews/ms3_PegInsertionSide-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-058",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PegInsertionSide-v1",
+        "seed": 1,
+        "max_steps": 300,
+        "instruction": "pick up the peg and insert it horizontally into the hole in the box",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PegInsertionSide-v1_rgb.png",
+          "depth": "assets/previews/ms3_PegInsertionSide-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-059",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PegInsertionSide-v1",
+        "seed": 2,
+        "max_steps": 300,
+        "instruction": "pick up the peg and insert it horizontally into the hole in the box",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PegInsertionSide-v1_rgb.png",
+          "depth": "assets/previews/ms3_PegInsertionSide-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-060",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PegInsertionSide-v1",
+        "seed": 3,
+        "max_steps": 300,
+        "instruction": "pick up the peg and insert it horizontally into the hole in the box",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PegInsertionSide-v1_rgb.png",
+          "depth": "assets/previews/ms3_PegInsertionSide-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-061",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PlugCharger-v1",
+        "seed": 0,
+        "max_steps": 300,
+        "instruction": "pick up the charger and plug it into the receptacle",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PlugCharger-v1_rgb.png",
+          "depth": "assets/previews/ms3_PlugCharger-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-062",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PlugCharger-v1",
+        "seed": 1,
+        "max_steps": 300,
+        "instruction": "pick up the charger and plug it into the receptacle",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PlugCharger-v1_rgb.png",
+          "depth": "assets/previews/ms3_PlugCharger-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-063",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PlugCharger-v1",
+        "seed": 2,
+        "max_steps": 300,
+        "instruction": "pick up the charger and plug it into the receptacle",
+        "capabilities": [
+          "mm_precision_insertion",
+          "6dof_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PlugCharger-v1_rgb.png",
+          "depth": "assets/previews/ms3_PlugCharger-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-064",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "StackPyramid-v1",
+        "seed": 0,
+        "max_steps": 400,
+        "instruction": "stack cubeA, cubeB, and cubeC into a 3-cube pyramid",
+        "capabilities": [
+          "long_horizon",
+          "3d_stacking",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_StackPyramid-v1_rgb.png",
+          "depth": "assets/previews/ms3_StackPyramid-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-065",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "StackPyramid-v1",
+        "seed": 1,
+        "max_steps": 400,
+        "instruction": "stack cubeA, cubeB, and cubeC into a 3-cube pyramid",
+        "capabilities": [
+          "long_horizon",
+          "3d_stacking",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_StackPyramid-v1_rgb.png",
+          "depth": "assets/previews/ms3_StackPyramid-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-066",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "StackPyramid-v1",
+        "seed": 2,
+        "max_steps": 400,
+        "instruction": "stack cubeA, cubeB, and cubeC into a 3-cube pyramid",
+        "capabilities": [
+          "long_horizon",
+          "3d_stacking",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_StackPyramid-v1_rgb.png",
+          "depth": "assets/previews/ms3_StackPyramid-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-067",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PullCubeTool-v1",
+        "seed": 0,
+        "max_steps": 300,
+        "instruction": "grasp the L-shaped hook tool and pull the out-of-reach cube into the workspace",
+        "capabilities": [
+          "tool_use",
+          "contact_move",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PullCubeTool-v1_rgb.png",
+          "depth": "assets/previews/ms3_PullCubeTool-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-068",
+        "track": "maniskill3",
+        "difficulty": "hard",
+        "env_id": "PullCubeTool-v1",
+        "seed": 1,
+        "max_steps": 300,
+        "instruction": "grasp the L-shaped hook tool and pull the out-of-reach cube into the workspace",
+        "capabilities": [
+          "tool_use",
+          "contact_move",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/ms3_PullCubeTool-v1_rgb.png",
+          "depth": "assets/previews/ms3_PullCubeTool-v1_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-069",
+        "track": "robodojo",
+        "difficulty": "medium",
+        "task_name": "build_tower",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "isaac_sim",
+          "3d_stacking",
+          "cross_embodiment_x5"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_build_tower_rgb.png",
+          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-070",
+        "track": "robodojo",
+        "difficulty": "medium",
+        "task_name": "build_tower",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "isaac_sim",
+          "3d_stacking",
+          "cross_embodiment_x5"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_build_tower_rgb.png",
+          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-071",
+        "track": "robodojo",
+        "difficulty": "medium",
+        "task_name": "stack_blocks",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "isaac_sim",
+          "3d_stacking",
+          "cross_embodiment_x5"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_build_tower_rgb.png",
+          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-072",
+        "track": "robodojo",
+        "difficulty": "medium",
+        "task_name": "stack_blocks",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "isaac_sim",
+          "3d_stacking",
+          "cross_embodiment_x5"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_build_tower_rgb.png",
+          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-073",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "insert_tubes",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "mm_precision_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "notes": "DepthRSI prior: GT 16/20 (80%) vs DAV2 11/20 (55%)",
+        "previews": {
+          "rgb": "assets/previews/dojo_insert_tubes_rgb.png",
+          "depth": "assets/previews/dojo_insert_tubes_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-074",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "insert_tubes",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "mm_precision_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_insert_tubes_rgb.png",
+          "depth": "assets/previews/dojo_insert_tubes_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-075",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "insert_tubes",
+        "seed": 0,
+        "layout": 12,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "mm_precision_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_insert_tubes_rgb.png",
+          "depth": "assets/previews/dojo_insert_tubes_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-076",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "deposit_coin",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "slot_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "notes": "DepthRSI prior: GT 14/20 (70%) vs DAV2 7/20 (35%)",
+        "previews": {
+          "rgb": "assets/previews/dojo_deposit_coin_rgb.png",
+          "depth": "assets/previews/dojo_deposit_coin_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-077",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "deposit_coin",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "slot_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_deposit_coin_rgb.png",
+          "depth": "assets/previews/dojo_deposit_coin_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-078",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "deposit_coin",
+        "seed": 0,
+        "layout": 12,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "slot_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_deposit_coin_rgb.png",
+          "depth": "assets/previews/dojo_deposit_coin_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-079",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "plug_in_charger",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "mm_precision_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "notes": "DepthRSI prior: GT 8/20 (40%) vs DAV2 3/20 (15%)",
+        "previews": {
+          "rgb": "assets/previews/dojo_plug_in_charger_rgb.png",
+          "depth": "assets/previews/dojo_plug_in_charger_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-080",
+        "track": "robodojo",
+        "difficulty": "hard",
+        "task_name": "plug_in_charger",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "mm_precision_insertion",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_plug_in_charger_rgb.png",
+          "depth": "assets/previews/dojo_plug_in_charger_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-081",
+        "track": "robodojo",
+        "difficulty": "frontier",
+        "task_name": "match_and_pick_from_conveyor",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "dynamic_conveyor",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-082",
+        "track": "robodojo",
+        "difficulty": "frontier",
+        "task_name": "match_and_pick_from_conveyor",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "dynamic_conveyor",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-083",
+        "track": "robodojo",
+        "difficulty": "frontier",
+        "task_name": "insert_key",
+        "seed": 0,
+        "layout": 10,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "submm_keyway",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "notes": "Frontier ceiling: 0/20 GT in DepthRSI",
+        "previews": {
+          "rgb": "assets/previews/dojo_insert_key_rgb.png",
+          "depth": "assets/previews/dojo_insert_key_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-084",
+        "track": "robodojo",
+        "difficulty": "frontier",
+        "task_name": "insert_key",
+        "seed": 0,
+        "layout": 11,
+        "env_cfg": "arx_x5_rgbd_local.yml",
+        "capabilities": [
+          "submm_keyway",
+          "depth_critical",
+          "isaac_sim"
+        ],
+        "previews": {
+          "rgb": "assets/previews/dojo_insert_key_rgb.png",
+          "depth": "assets/previews/dojo_insert_key_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-085",
+        "track": "roboarc",
+        "difficulty": "medium",
+        "task_id": "roboarc-buzz-wire-3d-06-i01",
+        "family": "buzz_wire_3d",
+        "roboarc_rating": "very_easy",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "3d_curve_following",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/arc_buzz_06_rgb.png",
+          "depth": "assets/previews/arc_buzz_06_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-086",
+        "track": "roboarc",
+        "difficulty": "medium",
+        "task_id": "roboarc-buzz-wire-3d-02-i01",
+        "family": "buzz_wire_3d",
+        "roboarc_rating": "easier",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "3d_curve_following",
+          "depth_critical"
+        ],
+        "notes": "DepthRSI depth-only solved layout 02",
+        "previews": {
+          "rgb": "assets/previews/arc_buzz_02_rgb.png",
+          "depth": "assets/previews/arc_buzz_02_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-087",
+        "track": "roboarc",
+        "difficulty": "medium",
+        "task_id": "roboarc-hedgehog-in-cage-02-i01",
+        "family": "hedgehog_in_cage",
+        "roboarc_rating": "easier",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "se3_extraction",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+        }
+      },
+      {
+        "id": "DC100-088",
+        "track": "roboarc",
+        "difficulty": "medium",
+        "task_id": "roboarc-lock-picking-03-i01",
+        "family": "lock_picking",
+        "roboarc_rating": "easy",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "key_rotor_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-089",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-buzz-wire-3d-07-i01",
+        "family": "buzz_wire_3d",
+        "roboarc_rating": "easier",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "3d_curve_following",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/arc_buzz_07_rgb.png",
+          "depth": "assets/previews/arc_buzz_07_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-090",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-buzz-wire-3d-04-i01",
+        "family": "buzz_wire_3d",
+        "roboarc_rating": "medium",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "3d_curve_following",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/arc_buzz_04_rgb.png",
+          "depth": "assets/previews/arc_buzz_04_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-091",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-hedgehog-in-cage-03-i01",
+        "family": "hedgehog_in_cage",
+        "roboarc_rating": "easy",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "se3_extraction",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+        }
+      },
+      {
+        "id": "DC100-092",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-hedgehog-in-cage-08-i01",
+        "family": "hedgehog_in_cage",
+        "roboarc_rating": "easier",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "se3_extraction",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+        }
+      },
+      {
+        "id": "DC100-093",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-lock-picking-04-i01",
+        "family": "lock_picking",
+        "roboarc_rating": "medium",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "key_rotor_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-094",
+        "track": "roboarc",
+        "difficulty": "hard",
+        "task_id": "roboarc-fiber-bundling-02-i01",
+        "family": "fiber_bundling",
+        "roboarc_rating": "easier",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "deformable_threading",
+          "strict_no_touch_constraint",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_fiber-bundling-08.gif"
+        }
+      },
+      {
+        "id": "DC100-095",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-buzz-wire-3d-10-i01",
+        "family": "buzz_wire_3d",
+        "roboarc_rating": "hard",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "3d_curve_following",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": "assets/previews/arc_buzz_10_rgb.png",
+          "depth": "assets/previews/arc_buzz_10_depth.png",
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-096",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-hedgehog-in-cage-06-i01",
+        "family": "hedgehog_in_cage",
+        "roboarc_rating": "hard",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "tool_assisted_extraction",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_hedgehog-in-cage-06.gif"
+        }
+      },
+      {
+        "id": "DC100-097",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-hedgehog-in-cage-07-i01",
+        "family": "hedgehog_in_cage",
+        "roboarc_rating": "easy",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "tool_assisted_extraction",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+        }
+      },
+      {
+        "id": "DC100-098",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-lock-picking-05-i01",
+        "family": "lock_picking",
+        "roboarc_rating": "hard",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "narrow_passage",
+          "key_rotor_alignment",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": null
+        }
+      },
+      {
+        "id": "DC100-099",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-fiber-bundling-04-i01",
+        "family": "fiber_bundling",
+        "roboarc_rating": "medium",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "deformable_threading",
+          "strict_no_touch_constraint",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_fiber-bundling-08.gif"
+        }
+      },
+      {
+        "id": "DC100-100",
+        "track": "roboarc",
+        "difficulty": "frontier",
+        "task_id": "roboarc-fiber-bundling-08-i01",
+        "family": "fiber_bundling",
+        "roboarc_rating": "easy",
+        "robot": "franka-robotiq-2f85",
+        "instance_seed": 0,
+        "capabilities": [
+          "deformable_threading",
+          "formboard_routing",
+          "depth_critical"
+        ],
+        "previews": {
+          "rgb": null,
+          "depth": null,
+          "gif": "assets/previews/arc_fiber-bundling-08.gif"
+        }
+      }
+    ]
+  },
+  "results": {
+    "gt": {}
+  },
+  "jobs": [],
+  "paths": {
+    "repo_root": "/path/to/depthcore-3system-dev",
+    "bench_dir": "/path/to/depthcore-3system-dev/benchmarks/depthcore_bench100",
+    "subsets_dir": "/path/to/depthcore-3system-dev/benchmarks/depthcore_bench100/subsets"
+  }
+}

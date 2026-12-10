@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DepthCore · 度量深度驱动的统一三系统具身框架</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>DepthCore</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#paradigm-qa">核心三问</a>
+        <a href="#framework">思维框架</a>
+        <a href="#walkthrough">动态推演</a>
+        <a href="#dynamic-results">LIBERO-Dynamic</a>
+        <a href="#system1-evolution">两阶段演进</a>
+        <a href="#pro1-results">LIBERO-PRO 静态</a>
+        <a href="#ablations">延迟与深度消融</a>
+        <a href="#cross-domain">跨领域全景</a>
+        <a href="#roadmap">评审与演进</a>
+        <a href="bench100/" style="color:var(--indigo);font-weight:600;background:var(--indigo-soft);padding:4px 10px;border-radius:999px;">Bench-100 测试集</a>
+      </nav>
+      <div class="live-badge" id="liveBadge" title="修改本地数据或源码后自动同步刷新">
+        <span class="live-pulse"></span>
+        <span>Live Sync</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero & Core Thesis -->
+    <section class="hero" id="heroSection"></section>
+
+    <!-- Section 0: Paradigm Positioning & Three Key Questions -->
+    <section id="paradigm-qa">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">00 · PARADIGM &amp; THREE CORE QUESTIONS</div>
+          <h2>框架范式定位 &amp; 必须回答的三大核心问题</h2>
+          <p class="section-desc">
+            围绕现有 DepthCore 三系统代码基线与下一代可学习 System 1 演进，系统回答：① 对比纯 VLM / VLA / WAM 的优势；② 引入 Depth 的本质作用；③ 期望达到的泛化与实时交互结果。
+          </p>
+        </div>
+        <div class="segmented" id="qaTabs">
+          <button class="seg-btn active" data-qa="all">总览全部三问</button>
+          <button class="seg-btn" data-qa="q1">Q1 · 范式优势</button>
+          <button class="seg-btn" data-qa="q2">Q2 · Depth 作用</button>
+          <button class="seg-btn" data-qa="q3">Q3 · 期望结果</button>
+        </div>
+      </div>
+
+      <div id="paradigmQAHost"></div>
+    </section>
+
+    <!-- Section 1: Interactive 3-System Conceptual Framework -->
+    <section id="framework">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">01 · CONCEPTUAL ARCHITECTURE</div>
+          <h2>统一三系统思维框架（System 2 ↔ System 1 ↔ System 0）</h2>
+          <p class="section-desc">
+            切换顶部视图可分别观察全链路协同、<strong>深度如何直进 S1 并辐射 S0/S2</strong>、以及频率/延迟解耦机制；点击图中任意节点可查看其模型属性、输入输出与工程短板。
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <div class="segmented" id="archVersionTabs">
+            <button class="seg-btn active" data-archver="both">双图对照 (当前 + 最初)</button>
+            <button class="seg-btn" data-archver="current">仅当前最新 (V4)</button>
+            <button class="seg-btn" data-archver="legacy">仅最初基线 (73c4a49)</button>
+          </div>
+          <div class="segmented" id="archViewTabs">
+            <button class="seg-btn active" data-view="full">全链路协同</button>
+            <button class="seg-btn" data-view="depth">深度数据流</button>
+            <button class="seg-btn" data-view="latency">延迟与频率解耦</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-layout">
+        <div class="arch-stack" id="archSvgHost"></div>
+        <aside class="card node-inspector" id="nodeInspector"></aside>
+      </div>
+    </section>
+
+    <!-- Section 2: Real Episode Step-by-Step Walkthrough -->
+    <section id="walkthrough">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">02 · STEP-BY-STEP EXECUTION TRACE</div>
+          <h2>真实动态回合逐阶段推演：牛奶入篮 (0.06 m/s)</h2>
+          <p class="section-desc">
+            基于正式评测日志 <code>libero_object_task07__l1__traj00</code>，展示 System 2 为何仅调 1 次、System 1 如何通过 P0–P4 / L1–L3 自我迭代，以及每一毫秒延时真实落在哪。
+          </p>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn" id="btnPrevStep">← 上一步</button>
+          <button class="seg-btn active" id="btnAutoPlay">▶ 自动播放</button>
+          <button class="seg-btn" id="btnNextStep">下一步 →</button>
+        </div>
+      </div>
+
+      <div id="walkthroughHost"></div>
+    </section>
+
+    <!-- Section 3: LIBERO-Dynamic Main Results -->
+    <section id="dynamic-results">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">03 · LIBERO-DYNAMIC BENCHMARK</div>
+          <h2>LIBERO-Dynamic 108 回合主对比与 Suite 分解</h2>
+          <p class="section-desc">
+            在相同 <code>balanced-mini</code> 36 条路线 × 3 档速度（0.03 / 0.06 / 0.09 m/s）上与 Direct Astra、TiPToP、PyRUA-Lean 对照，并诚实暴露短板任务。
+          </p>
+        </div>
+        <div class="segmented" id="speedTabs">
+          <button class="seg-btn active" data-speed="total">全部 108</button>
+          <button class="seg-btn" data-speed="sp003">0.03 m/s</button>
+          <button class="seg-btn" data-speed="sp006">0.06 m/s</button>
+          <button class="seg-btn" data-speed="sp009">0.09 m/s</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="dynamicBarHost"></div>
+        <div class="suite-grid" id="suiteGridHost"></div>
+        <div class="callout-inline" id="devContextHost"></div>
+      </div>
+
+      <div id="system1-evolution" class="evolution-wrap">
+        <div id="evolutionHost"></div>
+      </div>
+    </section>
+
+    <!-- Section 3B: LIBERO-PRO 1.0 Static Formal Swap 200 Full Records -->
+    <section id="pro1-results">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">03B · LIBERO-PRO 1.0 STATIC BENCHMARK</div>
+          <h2>LIBERO-PRO 1.0 静态 Formal Swap 200 回合完整记录</h2>
+          <p class="section-desc">
+            使用与动态 83.3% <strong>完全同一套统一版 Stage 2 V4 代码</strong>（仅切 <code>static_world=True</code>），在官方 4 套件 × 10 任务 × 5 种子 = 200 集上与静态专版基线及 Stage 1 逐任务对齐比较。
+          </p>
+        </div>
+        <div class="segmented" id="pro1SuiteTabs">
+          <button class="seg-btn active" data-pro1suite="libero_10_swap">LIBERO-10 (10 题)</button>
+          <button class="seg-btn" data-pro1suite="libero_spatial_swap">Spatial (10 题)</button>
+          <button class="seg-btn" data-pro1suite="libero_goal_swap">Goal (10 题)</button>
+          <button class="seg-btn" data-pro1suite="libero_object_swap">Object (10 题)</button>
+        </div>
+      </div>
+
+      <div class="card" id="pro1FormalHost"></div>
+    </section>
+
+    <!-- Section 4: Latency Invariance & Depth Ablations -->
+    <section id="ablations">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">04 · CAUSAL ABLATIONS</div>
+          <h2>System 2 延迟不变性 &amp; 度量深度消融实验</h2>
+          <p class="section-desc">
+            两项核心因果证据：① S2 延迟放大 10× 几乎不掉点；② 关掉深度在静态 Swap 直接归零，而度量双目 FoundationStereo 完整追平 GT。
+          </p>
+        </div>
+        <div class="segmented" id="ablationTabs">
+          <button class="seg-btn active" data-ablation="dynamic">动态深度消融 (36)</button>
+          <button class="seg-btn" data-ablation="pro1">静态 Swap 消融 (20)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="ablation-header">
+            <h4>System 2 延迟不变性曲线 (0.06 m/s · 36 回合)</h4>
+            <p>固定 GT 深度、GT 分割与 S1 20 ms 流水线，仅将 S2 同步延迟从 1 s 拉大到 5 s 与 10 s</p>
+          </div>
+          <div id="latencySvgHost"></div>
+          <div class="callout-inline">
+            即使 VLM 单次思考长达 <strong>10.0 秒</strong>，成功率仍保持 <strong>69.4% (25/36)</strong>，验证“符号规划与高频深度追踪解耦”的核心优势。
+          </div>
+        </div>
+
+        <div class="card" id="depthAblationHost"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Cross-Domain 4 Domains x 7 Benchmarks -->
+    <section id="cross-domain">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">05 · CROSS-EMBODIMENT GENERALIZATION</div>
+          <h2>跨具身深度容差定律 &amp; 四大领域七大基准全景</h2>
+          <p class="section-desc">
+            同一套 Zero-Lean 度量深度约束内核统一贯通操作、室内导航、主动问答与空间推理；物理打光双目将全线误差压至 8–37 mm。
+          </p>
+        </div>
+      </div>
+
+      <div id="toleranceSvgHost"></div>
+
+      <div class="card table-wrap" id="crossDomainTableHost"></div>
+
+      <div class="fig-grid">
+        <figure class="fig-card" data-lightbox="assets/fig_ai2thor_active_sl_comparison.png">
+          <img src="assets/fig_ai2thor_active_sl_comparison.png" alt="AI2-THOR 物理打光双目定性与定量深度对比" loading="lazy" />
+          <figcaption class="fig-caption">
+            <strong>图 1 · AI2-THOR 物理打光双目（Passive vs Active-SL FS / NSL v1.5）</strong>：1,520 万像素 MAE 从单目 725.8 mm 压至 Active-SL FS 16.5 mm（点击放大）
+          </figcaption>
+        </figure>
+        <figure class="fig-card" data-lightbox="assets/fig_ai2thor_depth_ladder_reasoning.png">
+          <img src="assets/fig_ai2thor_depth_ladder_reasoning.png" alt="AI2-THOR 7 档深度阶梯到空间推理准确率相变与 AURC 曲线" loading="lazy" />
+          <figcaption class="fig-caption">
+            <strong>图 2 · 7 档深度阶梯到空间推理准确率相变与 AURC 曲线</strong>：Active-SL NSL v1.5 达 81.21%（+15.21 pp），距 GT 仅差 0.17 pp（点击放大）
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Section 6: Honest Assessment, Bottlenecks & Live Changelog -->
+    <section id="roadmap">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">06 · ENGINEERING REVIEW &amp; ROADMAP</div>
+          <h2>诚实工程评审、核心瓶颈与演进记录</h2>
+          <p class="section-desc">
+            持续记录我们讨论中确认的优势、System 0 规划器适配缺口与下一步优化方向——后续沟通随时可同步更新此页。
+          </p>
+        </div>
+      </div>
+
+      <div id="roadmapHost"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" alt="放大预览" />
+  </div>
+
+  <div class="toast" id="toast">检测到内容更新，正在同步最新视图…</div>
+
+  <footer id="footerHost"></footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

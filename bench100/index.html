@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DepthCore-Bench-100 · 任务可视化与测试工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="../" class="btn-xs" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="返回 DepthCore 主站">← DepthCore 主站</a>
+        <a class="brand" href="#top">
+          <span class="brand-dot"></span>
+          <span>DepthCore-Bench-100</span>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">总览矩阵</a>
+        <a href="#explorer">100 题任务库</a>
+        <a href="#ablation">深度消融对照</a>
+        <a href="#workbench">测试工作台</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="mode-select-wrap" title="切换当前记录/生成命令所对应的深度模态">
+          <span>Depth:</span>
+          <select id="globalDepthMode">
+            <option value="gt">gt (米制真值)</option>
+            <option value="stereo">stereo (双目/NSL)</option>
+            <option value="mono_dav2">mono_dav2 (单目)</option>
+            <option value="no_depth">no_depth (无深度)</option>
+          </select>
+        </div>
+        <button class="cart-pill" id="jumpWorkbenchBtn">
+          <span>已选测试题</span>
+          <span id="selectedCountBadge">0</span>
+        </button>
+        <button class="btn-xs" id="adminBtn" title="管理员输入口令后可在本机维护结果与跑冒烟测试">🔒 管理员</button>
+        <div class="live-badge" id="liveBadge" title="本地清单或结果更新后自动刷新">
+          <span class="live-pulse"></span>
+          <span>Live Sync</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero" id="heroSection">
+      <div class="hero-eyebrow">DEPTHCORE 3-SYSTEM · MULTI-SIMULATOR METRIC-DEPTH BENCHMARK</div>
+      <h1>DepthCore-Bench-100 任务展示与交互式测试平台</h1>
+      <p>
+        面向 <strong>System 2 (语义规划) ↔ System 1 (度量深度闭环执行) ↔ System 0 (cuRobo 运动规划)</strong> 的 100 回合组合基准。
+        覆盖 <strong>5 大轨道</strong>（LIBERO-PRO 1.0、LIBERO-Dynamic、ManiSkill3、RoboDojo、RoboARC）、<strong>4 级难度梯度</strong>，所有轨道原生提供米制深度并复用官方评测器。
+        点击任意任务可查看真实 <strong>RGB + Metric Depth</strong> 视图、一键生成测试命令、持久化记录测试结果，或直接在线触发 ManiSkill3 System 1 闭环冒烟测试。
+      </p>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <!-- Section 1: Overview Matrix & Track Cards -->
+    <section id="overview">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">01 · OVERVIEW &amp; MATRIX</div>
+          <h2>5 轨道 × 4 难度矩阵（点击任意格即时筛选）</h2>
+          <p class="section-desc">按仿真器、本体、深度能力与适配就绪度分轨管理；既支持整体浏览，也支持单轨独立出分与消融。</p>
+        </div>
+        <button class="btn-secondary" id="clearFiltersBtn">重置所有筛选</button>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Track × Difficulty 分布热力表</div>
+          <div id="matrixHost"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">三系统能力与短板覆盖设计</div>
+          <div id="designHost" style="font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </div>
+
+      <div class="track-cards" id="trackCardsHost"></div>
+    </section>
+
+    <!-- Section 2: 100-Task Visual Explorer -->
+    <section id="explorer">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">02 · 100-EPISODE VISUAL GALLERY</div>
+          <h2>100 题任务浏览器（真实 RGB + 米制深度预览）</h2>
+          <p class="section-desc" id="explorerCountDesc">正在加载全部 100 题...</p>
+        </div>
+        <div class="pill-group">
+          <button class="pill-btn active" data-preview="pair">RGB + Depth 并排</button>
+          <button class="pill-btn" data-preview="rgb">仅 RGB</button>
+          <button class="pill-btn" data-preview="depth">仅 Depth</button>
+          <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+          <button class="pill-btn active" data-view="grid">视觉卡片</button>
+          <button class="pill-btn" data-view="table">紧凑表格</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input class="search-input" id="searchInput" type="text" placeholder="搜索题号 (DC100-031)、指令、任务名 (PegInsertion / drawer / buzz-wire)、能力标签..." />
+          <div class="pill-group" id="diffPills">
+            <button class="pill-btn active" data-diff="all">全部难度</button>
+            <button class="pill-btn" data-diff="easy">Easy (16)</button>
+            <button class="pill-btn" data-diff="medium">Medium (26)</button>
+            <button class="pill-btn" data-diff="hard">Hard (48)</button>
+            <button class="pill-btn" data-diff="frontier">Frontier (10)</button>
+          </div>
+          <div class="pill-group" id="statusPills">
+            <button class="pill-btn active" data-status="all">全部状态</button>
+            <button class="pill-btn" data-status="untested">未测</button>
+            <button class="pill-btn" data-status="pass">Pass</button>
+            <button class="pill-btn" data-status="fail">Fail</button>
+          </div>
+        </div>
+        <div class="toolbar-row">
+          <span style="font-size:12px;color:var(--muted);font-weight:600;">快捷选题：</span>
+          <button class="preset-btn" data-preset="select_filtered">勾选当前筛选全部</button>
+          <button class="preset-btn" data-preset="smoke_10">🧪 快速冒烟 10 题 (每轨2题)</button>
+          <button class="preset-btn" data-preset="dynamic_hard_14">🔥 Dynamic 短板 14 题</button>
+          <button class="preset-btn" data-preset="ms3_hard_12">🎯 ManiSkill3 精密 12 题</button>
+          <button class="preset-btn" data-preset="ready_68">⚡ 立即可跑 68 题 (A+B+C)</button>
+          <button class="preset-btn" data-preset="all_100">全部 100 题</button>
+          <button class="preset-btn" data-preset="clear_sel" style="color:var(--rose);">清空勾选</button>
+        </div>
+      </div>
+
+      <div id="explorerHost"></div>
+    </section>
+
+    <!-- Section 3: Depth Ablation Comparison -->
+    <section id="ablation">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">03 · METRIC DEPTH ABLATION DASHBOARD</div>
+          <h2>深度模态消融对比（实时汇总各 Depth Mode 记录）</h2>
+          <p class="section-desc">按 <code>gt</code> / <code>stereo</code> / <code>mono_dav2</code> / <code>no_depth</code> 分桶持久化保存至 <code>results_store.json</code>，自动生成分轨通过率对照。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" id="exportResultsJsonBtn">导出结果 JSON</button>
+          <button class="btn-secondary" id="resetModeResultsBtn" style="color:var(--rose);">清空当前模态记录</button>
+        </div>
+      </div>
+      <div class="card" id="ablationTableHost"></div>
+    </section>
+
+    <!-- Section 4: Interactive Testing Workbench -->
+    <section id="workbench">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">04 · INTERACTIVE TESTING WORKBENCH</div>
+          <h2>测试工作台：子集导出 · 命令生成 · 在线冒烟运行</h2>
+          <p class="section-desc">勾选上方任意题目，自动按轨道生成可直接粘贴执行的 CLI 命令，或一键保存为服务器子集文件（含 PRO1 spec / Dynamic item_ids）。</p>
+        </div>
+      </div>
+
+      <div class="workbench-grid">
+        <div class="card">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:12px;">测试参数配置</div>
+          <div class="form-row">
+            <label>子集名称（保存至 benchmarks/depthcore_bench100/subsets/）</label>
+            <input id="wbSubsetName" type="text" value="dc100_selected" />
+          </div>
+          <div class="form-row">
+            <label>深度输入模态 (--depth-mode)</label>
+            <select id="wbDepthMode">
+              <option value="gt">gt (米制真值)</option>
+              <option value="stereo">stereo (FoundationStereo / NSL)</option>
+              <option value="mono_dav2">mono_dav2 (DAV2 单目)</option>
+              <option value="no_depth">no_depth (无深度基线)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>分割模态 (--seg-mode)</label>
+            <select id="wbSegMode">
+              <option value="gt">gt (仿真器实例分割)</option>
+              <option value="zero_prior">zero_prior (GroundingDINO + SAM2/3)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>System 2 延迟 (--s2-latency-seconds，Dynamic 用)</label>
+            <select id="wbS2Latency">
+              <option value="1.0">1.0 s (标准)</option>
+              <option value="5.0">5.0 s (中延迟)</option>
+              <option value="10.0">10.0 s (高延迟压力)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>System 0 cuRobo RPC 端口 (--curobo-port)</label>
+            <input id="wbCuroboPort" type="number" value="18829" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+            <button class="btn-primary" id="saveSubsetBtn">💾 保存当前勾选子集到服务器</button>
+            <button class="btn-secondary" id="copyAllCmdsBtn">📋 复制全部生成命令</button>
+          </div>
+          <div id="savedFilesBox" style="margin-top:12px;font-size:12px;color:var(--teal);word-break:break-all;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="font-weight:700;font-size:14.5px;">已选题目 &amp; 按轨道生成的执行命令</div>
+            <div id="wbSelectionSummary" style="font-size:12.5px;color:var(--muted);"></div>
+          </div>
+          <div id="wbCommandsHost"></div>
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="font-weight:700;font-size:13.5px;">在线冒烟任务队列 (Live Smoke Jobs · ManiSkill3 System 1)</div>
+              <button class="btn-xs" id="refreshJobsBtn">刷新状态</button>
+            </div>
+            <div id="jobsHost" style="font-size:12.5px;color:var(--muted);">暂无在线冒烟任务。点击任意 ManiSkill3 题目详情中的“▶ 在线运行闭环测试”即可直接从浏览器触发。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Episode Detail & Live Test Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal" id="detailModalInner"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
