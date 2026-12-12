@@ -167,7 +167,7 @@ export function renderArchitectureSVG(viewMode = "full", selectedId = "s1", vers
       <rect x="320" y="210" width="380" height="32" rx="14" fill="#F0FDFA"/>
       <rect x="320" y="228" width="380" height="14" fill="#F0FDFA"/>
       <circle cx="338" cy="226" r="5" fill="#0D9488"/>
-      <text x="350" y="230" font-size="12" font-weight="700" fill="#0F766E">SYSTEM 1 · 中间执行器 (非学习型 · 唯一直吃深度)</text>
+      <text x="350" y="230" font-size="12" font-weight="700" fill="#0F766E">SYSTEM 1 · 中间执行器 (非学习型 · 深度跟踪)</text>
       <rect x="614" y="217" width="74" height="18" rx="9" fill="#0D9488"/>
       <text x="651" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">20 Hz 闭环</text>
 

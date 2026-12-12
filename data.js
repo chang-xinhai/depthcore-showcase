@@ -6,7 +6,7 @@ export const SITE_DATA = {
     title: "DepthCore",
     subtitle: "度量深度驱动的统一三系统具身动作规划框架",
     badge: "System 2 ↔ System 1 ↔ System 0 · Live Research Dashboard",
-    updatedAt: "2026-12-10 (v1.8)",
+    updatedAt: "2026-12-12 (v1.9)",
     repoRoot: "/data1/xinhai/projects/libero-dynamic-opt/",
     devCopyRoot: "/data1/xinhai/projects/depthcore-3system-dev/",
     githubBranchUrl: "https://github.com/DepthCore-Intelligence/depthcore-policy/tree/feat/system0-curobo-v2fast-mpc",
@@ -91,10 +91,10 @@ export const SITE_DATA = {
         num: "Q2",
         short: "Depth 的作用与不可替代性",
         title: "问题二：我们范式引入的 Depth 到底起什么作用？（为什么不可或缺）",
-        tldr: "深度不是给 VLM 用的低频“工具调用（Tool Call）”，而是硬连线进入 System 1 的原生高频 3D 传感流（Native Sensor Stream）。它只直接进入 S1，却为全栈三层提供了无真值作弊前提下唯一的 3D 物理基准。",
+        tldr: "深度不是给 VLM 用的低频“工具调用（Tool Call）”，而是硬连线进入 System 1 的原生高频 3D 传感流（Native Sensor Stream）。S1 用它跟踪与估计几何，启用 MPC 的 S0 也可用深度更新 ESDF。",
         layers: [
           {
-            layer: "System 1（唯一直吃深度图 · 离开即瘫痪）",
+            layer: "System 1（高频深度跟踪与几何估计）",
             color: "teal",
             items: [
               "通过 active_libero_env._compute_view_depth() 统一接入 6 种深度源（GT / FoundationStereo / Active-SL NSL / DAV2 / 无深度），返回同构的 depth_m + sigma_z_m + K + ext；",
@@ -103,10 +103,10 @@ export const SITE_DATA = {
             ],
           },
           {
-            layer: "System 0（接口不吃深度图 · 但数据强依赖深度）",
+            layer: "System 0（运动规划与深度避障）",
             color: "amber",
             items: [
-              "CuRobo 与 OSC 本身只接收纯数学量（目标位姿、速度向量、3D Cuboid 障碍盒）；",
+              "基础控制接口接收位姿、速度与障碍物几何。MPC 还可从相机读取深度，更新 ESDF 距离场。",
               "在不偷看仿真真值的视觉设定下，桌面高度 detected_table_z、速度+不确定度膨胀后的动态障碍盒、以及 OSC 跟踪的 3D 坐标与速度全部由 S1 从深度点云翻译供给；",
               "一旦关闭深度，S0 照常运行但“盲飞”，精准执行错误高度/位置导致抓空撞桌。",
             ],
@@ -194,7 +194,7 @@ export const SITE_DATA = {
         metric: "100%",
         unit: "零答案泄漏 + 物理可审计",
         detail:
-          "唯一直接消费深度图的是 System 1；它把原始深度翻译成 S0 所需的 3D 目标位姿/速度/障碍盒，以及 S2 用于空间消歧的 3D 场景摘要，108 回合诊断通过率 95.4%。",
+          "System 1 把原始深度翻译成 S0 所需的 3D 目标位姿/速度/障碍盒，以及 S2 用于空间消歧的 3D 场景摘要，108 回合诊断通过率 95.4%。",
       },
       {
         label: "核心命题 04",
@@ -225,10 +225,10 @@ export const SITE_DATA = {
       outputs: [
         "逐像素度量深度图 D(u,v)（单位：米，误差压至 8–37 mm）",
         "逐像素不确定度 σ_D(u,v) → 驱动 Certified / Rejected / Ambiguous 三值认证",
-        "仅直接送入 System 1 进行 3D 反投影与点云解析",
+        "S1 进行 3D 反投影与点云解析，S0 在启用 MPC 时可读取深度更新 ESDF",
       ],
       roleSummary:
-        "深度不是可选特征，而是无真值作弊前提下让整个 3-System 成立的唯一 3D 物理地基。直接消费者只有 System 1，但 S0 的避障世界和 S2 的空间消歧全部依赖它产出的 3D 几何。",
+        "S1 从度量深度恢复几何，S2 使用几何摘要消解空间指代。S0 在 MPC 模式下还能直接利用深度构建避障距离场。",
       codeRef: "manipulation/libero_pro/active_libero_env.py · stereo_depth.py · structured_light.py",
       pros: [
         "FoundationStereo 在动态 (72.2%) 与静态 Swap (75.0%) 上均无损追平仿真 GT 深度",
@@ -285,7 +285,7 @@ export const SITE_DATA = {
         "回传 S2：SkillExecResult（ok / empty_grasp / slip_dropped / depth_anomaly / progress_stall）",
       ],
       roleSummary:
-        "全栈唯一的原始深度直接消费者。已完成两阶段重构：阶段一拆出与环境无关的 depth_core / motion_space / executor / env_bridge；阶段二加入 3 点联合 IK、接触分支锁、离中心 mod-2π 偏航与垂向净空，零过拟合攻克窄腔体抽屉瓶颈。",
+        "S1 直接使用原始深度流。已完成两阶段重构：阶段一拆出与环境无关的 depth_core / motion_space / executor / env_bridge；阶段二加入 3 点联合 IK、接触分支锁、离中心 mod-2π 偏航与垂向净空，零过拟合攻克窄腔体抽屉瓶颈。",
       codeRef: "manipulation/system1/{env_bridge,depth_core,motion_space,executor}.py · libero_pro/depthcore_api.py",
       pros: [
         "阶段一解耦（419ea11）：LIBERO-Dynamic 108 达 77/108 (71.3%, +1.9 pp)，0.09 m/s 提升 +8.4 pp，Spatial 19/27 → 23/27",
@@ -956,7 +956,7 @@ export const SITE_DATA = {
       },
     ],
     changelog: [
-      { date: "2026-12-10 (v1.8)", note: "在独立新分支 feat/system0-curobo-v2fast-mpc (2c73483) 将 System 0 升级为闭环 NVIDIA cuRoboV2-Fast (v0.9.0) Live-ESDF ModelPredictiveControl（零拷贝 GPU ESDF Mapper + 24-seed IK 终端注入 + 81 点无碰轨迹 Pure-Pursuit 前瞻 + 水平转场/垂直下探平滑切换 + 伽利略速度前馈叠加），严格保持 System 1 核心代码（depth_core/motion_space/executor/depthcore_api/system2_replan/active_libero_env）0 行改动。① LIBERO-Dynamic 108 集跑出 92/108 = 85.2% 刷新历史最高纪录（0 errors，+10.2 pp vs 开环 v2-Fast 81/108，+1.9 pp vs cuRobo v1 90/108；0.03: 33/36, 0.06: 29/36, 0.09: 30/36 破纪录；Spatial 25/27、Object 27/27、Goal 26/27、L10 14/27 翻倍开环；mpc_step 8,667/8,667 = 100%）；② LIBERO-PRO 1.0 LIBERO-10 Swap 50 集跑出 32/50 = 64.0%（0 errors，+4.0 pp vs 统一版 cuRobo v1 30/50，+10.0 pp vs Stage 1 27/50；One-Replan 31/50 = 62.0%，平均 S2 降至 1.66，t7 5/5 OL、t8 4/5、t5 3/5；6,482 次 MPC 含 4,593 次 Live ESDF）。" },
+      { date: "2026-12-12 (v1.9)", note: "在独立新分支 feat/system0-curobo-v2fast-mpc (2c73483) 将 System 0 升级为闭环 NVIDIA cuRoboV2-Fast (v0.9.0) Live-ESDF ModelPredictiveControl（零拷贝 GPU ESDF Mapper + 24-seed IK 终端注入 + 81 点无碰轨迹 Pure-Pursuit 前瞻 + 水平转场/垂直下探平滑切换 + 伽利略速度前馈叠加），严格保持 System 1 核心代码（depth_core/motion_space/executor/depthcore_api/system2_replan/active_libero_env）0 行改动。① LIBERO-Dynamic 108 集跑出 92/108 = 85.2% 刷新历史最高纪录（0 errors，+10.2 pp vs 开环 v2-Fast 81/108，+1.9 pp vs cuRobo v1 90/108；0.03: 33/36, 0.06: 29/36, 0.09: 30/36 破纪录；Spatial 25/27、Object 27/27、Goal 26/27、L10 14/27 翻倍开环；mpc_step 8,667/8,667 = 100%）；② LIBERO-PRO 1.0 LIBERO-10 Swap 50 集跑出 32/50 = 64.0%（0 errors，+4.0 pp vs 统一版 cuRobo v1 30/50，+10.0 pp vs Stage 1 27/50；One-Replan 31/50 = 62.0%，平均 S2 降至 1.66，t7 5/5 OL、t8 4/5、t5 3/5；6,482 次 MPC 含 4,593 次 Live ESDF）。" },
       { date: "2026-12-09 (v1.7)", note: "完成 System 0 升级至 NVIDIA cuRoboV2-Fast (v0.9.0: GPU BiRRT + B-Spline TimeOpt + 0.95 ms GPU 深度→TSDF→ESDF Mapper)，保持 System 1 纯 DepthCore 零大改，推送至新分支 feat/system0-curobo-v2fast (5aba908)；在 LIBERO-Dynamic 108 集同协议跑出 81/108 = 75.0%（0 errors，Object 27/27、Goal 27/27、Spatial 20/27、L10 7/27，其中 0.06 m/s L10 达 3/9 超过 v1 的 2/9；IK 90.7% / Plan 87.0%），并定位出稀疏 knot 转场与单帧无前瞻 ESDF 在 0.09 m/s 下对入抽屉姿态的边界影响。" },
       { date: "2026-12-09 (v1.6)", note: "在网站新增独立的“03B · LIBERO-PRO 1.0 静态 Formal Swap 200 回合完整记录”专题板块（#pro1-results）：完整呈现静态专版基线 (526677c) vs Stage 1 解耦 (419ea11) vs 统一版 Stage 2 V4 (9573d26) 的三阶段总表、4 套件指标与全 40 任务逐题对比表（支持 LIBERO-10 / Spatial / Goal / Object 切换查看）。" },
       { date: "2026-12-09 (v1.5)", note: "框架概览图（#framework）升级为“当前最新 (V4 · 9573d26) + 最初基线 (73c4a49)”双图对照模式：完整保留最初基线架构图，上方新增与最新代码严格对齐的 V4 架构图（System 1 解耦 4 模块 DepthCore/MotionSpace/Executor/EnvBridge、S2 正交 4 原语与 1.38 次/回合、81/108 One-Shot、CuRobo v1 RPC 标注与内嵌几何认证），右侧节点检查器支持双版本联动点击查看。" },

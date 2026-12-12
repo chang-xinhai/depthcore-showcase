@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <meta name="static-bench" content="1">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DepthCore-Bench-100 · 任务可视化与测试工作台</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>DepthCore-Bench-100 · 三系统评测与选题</title>
+  <link rel="stylesheet" href="styles.css?v=20261212" />
 </head>
 <body>
   <header class="topbar">
@@ -17,9 +18,9 @@
         </a>
       </div>
       <nav class="nav-links">
-        <a href="#overview">总览矩阵</a>
-        <a href="#explorer">100 题任务库</a>
-        <a href="#ablation">深度消融对照</a>
+        <a href="#overview">选题分布</a>
+        <a href="#explorer">任务库</a>
+        <a href="#ablation">对照实验</a>
         <a href="#workbench">测试工作台</a>
       </nav>
       <div class="topbar-right">
@@ -48,13 +49,18 @@
   <main class="container" id="top">
     <!-- Hero -->
     <section class="hero" id="heroSection">
-      <div class="hero-eyebrow">DEPTHCORE 3-SYSTEM · MULTI-SIMULATOR METRIC-DEPTH BENCHMARK</div>
-      <h1>DepthCore-Bench-100 任务展示与交互式测试平台</h1>
-      <p>
-        面向 <strong>System 2 (语义规划) ↔ System 1 (度量深度闭环执行) ↔ System 0 (cuRobo 运动规划)</strong> 的 100 回合组合基准。
-        覆盖 <strong>5 大轨道</strong>（LIBERO-PRO 1.0、LIBERO-Dynamic、ManiSkill3、RoboDojo、RoboARC）、<strong>4 级难度梯度</strong>，所有轨道原生提供米制深度并复用官方评测器。
-        点击任意任务可查看真实 <strong>RGB + Metric Depth</strong> 视图、一键生成测试命令、持久化记录测试结果，或直接在线触发 ManiSkill3 System 1 闭环冒烟测试。
-      </p>
+      <div class="intro">
+        <div>
+          <div class="hero-eyebrow">DEPTHCORE  /  S2 · S1 · S0</div>
+          <h1>三系统操作评测</h1>
+          <p id="summary">正在读取题库…</p>
+          <div class="versions" role="group" aria-label="选择题库版本">
+            <button data-ver="v2">V2 候选集</button><button data-ver="v1">V1 回归集</button>
+          </div>
+          <button class="btn-secondary" id="fullDownload">下载 100 题清单 ↓</button>
+        </div>
+        <div id="sceneHost"></div>
+      </div>
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
 
@@ -63,24 +69,35 @@
       <div class="section-head">
         <div>
           <div class="section-eyebrow">01 · OVERVIEW &amp; MATRIX</div>
-          <h2>5 轨道 × 4 难度矩阵（点击任意格即时筛选）</h2>
-          <p class="section-desc">按仿真器、本体、深度能力与适配就绪度分轨管理；既支持整体浏览，也支持单轨独立出分与消融。</p>
+          <h2>五条轨道的选题分布</h2>
+          <p class="section-desc">难度由 DepthCore 团队标注。点击数字浏览对应题目，或切换版本查看抽样差异。</p>
         </div>
         <button class="btn-secondary" id="clearFiltersBtn">重置所有筛选</button>
       </div>
 
       <div class="overview-grid">
         <div class="card">
-          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Track × Difficulty 分布热力表</div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">任务来源与难度</div>
           <div id="matrixHost"></div>
         </div>
         <div class="card">
-          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">三系统能力与短板覆盖设计</div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">选题依据与覆盖范围</div>
           <div id="designHost" style="font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:9px;"></div>
         </div>
       </div>
 
       <div class="track-cards" id="trackCardsHost"></div>
+      <div id="compare"></div>
+      <details class="review"><summary>V1 选题复核 · 历史难题占比与测试集重合</summary>
+        <p>按基础任务回查历史批次，入选任务的成功率低于同批平均值。这里比较选题偏向，所有数值都来自过往实验，不计入当前版本成绩。</p>
+        <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>历史批次</th><th>全部</th><th>入选任务</th><th>其余任务</th></tr></thead>
+        <tbody><tr><td>PRO1 · V4 Swap</td><td>166/200 · 83.0%</td><td>55/85 · 64.7%</td><td>111/115 · 96.5%</td></tr>
+        <tr><td>Dynamic · R11</td><td>81/108 · 75.0%</td><td>27/48 · 56.3%</td><td>54/60 · 90.0%</td></tr>
+        <tr><td>Dynamic · R11 另一初态</td><td>78/108 · 72.2%</td><td>29/48 · 60.4%</td><td>49/60 · 81.7%</td></tr></tbody></table></div>
+        <p>V1 的 44 条 LIBERO 条件中，至少 24 条已有运行记录，包含 18 条静态开发记录、4 条动态开发记录和 2 条正式记录。V2 更换了 LIBERO 初态，正式独立评测前还要核对完整运行历史。</p>
+        <a href="review_v1.csv" download>下载 V1 逐题审核表（CSV） ↓</a>
+      </details>
     </section>
 
     <!-- Section 2: 100-Task Visual Explorer -->
@@ -88,7 +105,7 @@
       <div class="section-head">
         <div>
           <div class="section-eyebrow">02 · 100-EPISODE VISUAL GALLERY</div>
-          <h2>100 题任务浏览器（真实 RGB + 米制深度预览）</h2>
+          <h2>100 题任务库</h2>
           <p class="section-desc" id="explorerCountDesc">正在加载全部 100 题...</p>
         </div>
         <div class="pill-group">
@@ -103,7 +120,9 @@
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input class="search-input" id="searchInput" type="text" placeholder="搜索题号 (DC100-031)、指令、任务名 (PegInsertion / drawer / buzz-wire)、能力标签..." />
+          <select class="scope" id="trackSelect" aria-label="选择轨道"></select>
+          <select class="scope" id="facetSelect" aria-label="选择评测维度"></select>
+          <input class="search-input" id="searchInput" type="text" placeholder="搜索题号、任务名、指令或能力，例如 S2、插入、drawer" />
           <div class="pill-group" id="diffPills">
             <button class="pill-btn active" data-diff="all">全部难度</button>
             <button class="pill-btn" data-diff="easy">Easy (16)</button>
@@ -121,10 +140,11 @@
         <div class="toolbar-row">
           <span style="font-size:12px;color:var(--muted);font-weight:600;">快捷选题：</span>
           <button class="preset-btn" data-preset="select_filtered">勾选当前筛选全部</button>
-          <button class="preset-btn" data-preset="smoke_10">🧪 快速冒烟 10 题 (每轨2题)</button>
-          <button class="preset-btn" data-preset="dynamic_hard_14">🔥 Dynamic 短板 14 题</button>
-          <button class="preset-btn" data-preset="ms3_hard_12">🎯 ManiSkill3 精密 12 题</button>
-          <button class="preset-btn" data-preset="ready_68">⚡ 立即可跑 68 题 (A+B+C)</button>
+          <button class="preset-btn" data-preset="smoke_10">每轨选 2 题</button>
+          <button class="preset-btn" data-preset="paired">同轨变速 12 题</button>
+          <button class="preset-btn" data-preset="contrast">目标对照 8 题</button>
+          <button class="preset-btn" data-preset="libero">LIBERO 开发条件</button>
+          <button class="preset-btn" data-preset="stack">叠块诊断</button>
           <button class="preset-btn" data-preset="all_100">全部 100 题</button>
           <button class="preset-btn" data-preset="clear_sel" style="color:var(--rose);">清空勾选</button>
         </div>
@@ -138,15 +158,21 @@
       <div class="section-head">
         <div>
           <div class="section-eyebrow">03 · METRIC DEPTH ABLATION DASHBOARD</div>
-          <h2>深度模态消融对比（实时汇总各 Depth Mode 记录）</h2>
-          <p class="section-desc">按 <code>gt</code> / <code>stereo</code> / <code>mono_dav2</code> / <code>no_depth</code> 分桶持久化保存至 <code>results_store.json</code>，自动生成分轨通过率对照。</p>
+          <h2>对照实验与分轨成绩</h2>
+          <p class="section-desc">成绩按所选版本分别记录。表内为通过数 / 已判分数，空缺、跳过和局部诊断不计入分母。</p>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn-secondary" id="exportResultsJsonBtn">导出结果 JSON</button>
           <button class="btn-secondary" id="resetModeResultsBtn" style="color:var(--rose);">清空当前模态记录</button>
         </div>
       </div>
-      <div class="card" id="ablationTableHost"></div>
+      <div class="card protocols" id="protocols"></div>
+      <div class="card table-wrap" id="ablationTableHost"></div>
+      <details class="review"><summary>查看 V1 叠块诊断 · 4 次局部执行的官方判定</summary>
+      <p>仅使用 S1 固定抓放、真值分割与本地控制，未调用 S2 或 cuRobo 转运。两个技能均返回 ok，但方块没有叠上。采用 V1 的 220 步预算，V2 采用注册默认 50 步。</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>题号</th><th>输入</th><th>执行步数</th><th>水平偏差</th><th>官方完成</th></tr></thead><tbody>
+      <tr><td>051</td><td>GT</td><td>116</td><td>65.5 mm</td><td>否</td></tr><tr><td>052</td><td>GT</td><td>97</td><td>55.3 mm</td><td>否</td></tr>
+      <tr><td>051</td><td>无深度</td><td>127</td><td>86.1 mm</td><td>否</td></tr><tr><td>052</td><td>无深度</td><td>98</td><td>68.8 mm</td><td>否</td></tr></tbody></table></div></details>
     </section>
 
     <!-- Section 4: Interactive Testing Workbench -->
@@ -154,8 +180,8 @@
       <div class="section-head">
         <div>
           <div class="section-eyebrow">04 · INTERACTIVE TESTING WORKBENCH</div>
-          <h2>测试工作台：子集导出 · 命令生成 · 在线冒烟运行</h2>
-          <p class="section-desc">勾选上方任意题目，自动按轨道生成可直接粘贴执行的 CLI 命令，或一键保存为服务器子集文件（含 PRO1 spec / Dynamic item_ids）。</p>
+          <h2>测试工作台</h2>
+          <p class="section-desc">在开发仓库根目录使用 Bash，预先配置模型凭据和 cuRobo 服务。运行 LIBERO 会调用模型，可能产生费用。仅生成当前入口支持的命令。</p>
         </div>
       </div>
 
@@ -163,11 +189,11 @@
         <div class="card">
           <div style="font-weight:700;font-size:14.5px;margin-bottom:12px;">测试参数配置</div>
           <div class="form-row">
-            <label>子集名称（保存至 benchmarks/depthcore_bench100/subsets/）</label>
+            <label>导出名称</label>
             <input id="wbSubsetName" type="text" value="dc100_selected" />
           </div>
           <div class="form-row">
-            <label>深度输入模态 (--depth-mode)</label>
+            <label>深度输入</label>
             <select id="wbDepthMode">
               <option value="gt">gt (米制真值)</option>
               <option value="stereo">stereo (FoundationStereo / NSL)</option>
@@ -176,7 +202,7 @@
             </select>
           </div>
           <div class="form-row">
-            <label>分割模态 (--seg-mode)</label>
+            <label>分割输入</label>
             <select id="wbSegMode">
               <option value="gt">gt (仿真器实例分割)</option>
               <option value="zero_prior">zero_prior (GroundingDINO + SAM2/3)</option>
@@ -192,11 +218,12 @@
           </div>
           <div class="form-row">
             <label>System 0 cuRobo RPC 端口 (--curobo-port)</label>
-            <input id="wbCuroboPort" type="number" value="18829" />
+            <input id="wbCuroboPort" type="number" min="0" max="65535" value="18829" />
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-            <button class="btn-primary" id="saveSubsetBtn">💾 保存当前勾选子集到服务器</button>
-            <button class="btn-secondary" id="copyAllCmdsBtn">📋 复制全部生成命令</button>
+            <button class="btn-primary" id="subsetDownload">下载所选题目与参数 ↓</button>
+            <button class="btn-secondary" id="saveSubsetBtn">保存至本地服务器</button>
+            <button class="btn-secondary" id="copyAllCmdsBtn">复制全部生成命令</button>
           </div>
           <div id="savedFilesBox" style="margin-top:12px;font-size:12px;color:var(--teal);word-break:break-all;"></div>
         </div>
@@ -208,9 +235,9 @@
           </div>
           <div id="wbCommandsHost"></div>
 
-          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+          <div id="jobPanel" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div style="font-weight:700;font-size:13.5px;">在线冒烟任务队列 (Live Smoke Jobs · ManiSkill3 System 1)</div>
+              <div style="font-weight:700;font-size:13.5px;">本地 S1 叠块诊断 · 不计入成绩</div>
               <button class="btn-xs" id="refreshJobsBtn">刷新状态</button>
             </div>
             <div id="jobsHost" style="font-size:12.5px;color:var(--muted);">暂无在线冒烟任务。点击任意 ManiSkill3 题目详情中的“▶ 在线运行闭环测试”即可直接从浏览器触发。</div>
@@ -221,12 +248,12 @@
   </main>
 
   <!-- Episode Detail & Live Test Modal -->
-  <div class="modal-backdrop" id="detailModal">
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="任务详情" id="detailModal">
     <div class="modal" id="detailModalInner"></div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261212"></script>
 </body>
 </html>

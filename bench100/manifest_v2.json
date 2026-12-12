@@ -1,0 +1,1766 @@
+{
+  "name": "DepthCore-Bench-100",
+  "version": "2.0.0-candidate",
+  "tracks": {
+    "libero_pro1": {
+      "count": 20,
+      "robot": "franka_panda_7dof",
+      "simulator": "MuJoCo (robosuite)",
+      "adapter_status": "runner"
+    },
+    "libero_dynamic": {
+      "count": 24,
+      "robot": "franka_panda_7dof",
+      "simulator": "MuJoCo (robosuite + dynamic friction carrier)",
+      "adapter_status": "runner"
+    },
+    "maniskill3": {
+      "count": 24,
+      "robot": "franka_panda",
+      "simulator": "SAPIEN 3 / PhysX",
+      "adapter_status": "perception"
+    },
+    "robodojo": {
+      "count": 16,
+      "robot": "dual_arx_x5_6dof",
+      "simulator": "Isaac Sim 5.1 / Isaac Lab 2.3",
+      "adapter_status": "bridge_pending"
+    },
+    "roboarc": {
+      "count": 16,
+      "robot": "franka_panda_7dof_robotiq_2f85",
+      "simulator": "MuJoCo 3.14 / Nyx",
+      "adapter_status": "bridge_pending"
+    }
+  },
+  "episodes": [
+    {
+      "id": "V2-001",
+      "track": "libero_pro1",
+      "difficulty": "easy",
+      "capabilities": [
+        "原始",
+        "物体识别",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_object",
+      "task_id": 7,
+      "seed": 31,
+      "max_steps": 280,
+      "perturbation": "original",
+      "instruction": "Pick the milk and place it in the basket",
+      "contrast_group": "goal-1"
+    },
+    {
+      "id": "V2-002",
+      "track": "libero_pro1",
+      "difficulty": "easy",
+      "capabilities": [
+        "位置",
+        "物体识别",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_object_swap",
+      "task_id": 4,
+      "seed": 31,
+      "max_steps": 280,
+      "perturbation": "swap",
+      "instruction": "Pick the ketchup and place it in the basket"
+    },
+    {
+      "id": "V2-003",
+      "track": "libero_pro1",
+      "difficulty": "easy",
+      "capabilities": [
+        "物体",
+        "物体识别",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_object_object",
+      "task_id": 1,
+      "seed": 31,
+      "max_steps": 280,
+      "perturbation": "object",
+      "instruction": "Pick the cream cheese and place it in the basket"
+    },
+    {
+      "id": "V2-004",
+      "track": "libero_pro1",
+      "difficulty": "easy",
+      "capabilities": [
+        "语言",
+        "物体识别",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_object_lan",
+      "task_id": 6,
+      "seed": 31,
+      "max_steps": 280,
+      "perturbation": "lan",
+      "instruction": "grab butter and put it into basket"
+    },
+    {
+      "id": "V2-005",
+      "track": "libero_pro1",
+      "difficulty": "easy",
+      "capabilities": [
+        "任务逻辑",
+        "物体识别",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_object_task",
+      "task_id": 7,
+      "seed": 31,
+      "max_steps": 280,
+      "perturbation": "task",
+      "instruction": "Pick the butter and place it in the basket",
+      "contrast_group": "goal-1"
+    },
+    {
+      "id": "V2-006",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "原始",
+        "空间消歧",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "seed": 32,
+      "max_steps": 220,
+      "perturbation": "original",
+      "instruction": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "contrast_group": "goal-2"
+    },
+    {
+      "id": "V2-007",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "位置",
+        "空间消歧",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_spatial_swap",
+      "task_id": 4,
+      "seed": 32,
+      "max_steps": 220,
+      "perturbation": "swap",
+      "instruction": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate"
+    },
+    {
+      "id": "V2-008",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "物体",
+        "空间消歧",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_spatial_object",
+      "task_id": 2,
+      "seed": 32,
+      "max_steps": 220,
+      "perturbation": "object",
+      "instruction": "Pick the akita black bowl from table center and place it on the plate"
+    },
+    {
+      "id": "V2-009",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "语言",
+        "空间消歧",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_spatial_lan",
+      "task_id": 6,
+      "seed": 32,
+      "max_steps": 220,
+      "perturbation": "lan",
+      "instruction": "grab the black bowl beside the cookie box and set it on plate"
+    },
+    {
+      "id": "V2-010",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "任务逻辑",
+        "空间消歧",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_spatial_task",
+      "task_id": 0,
+      "seed": 32,
+      "max_steps": 220,
+      "perturbation": "task",
+      "instruction": "Pick the akita black bowl not between the plate and the ramekin and place it on the plate",
+      "contrast_group": "goal-2"
+    },
+    {
+      "id": "V2-011",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "原始",
+        "目标理解",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_goal",
+      "task_id": 3,
+      "seed": 33,
+      "max_steps": 300,
+      "perturbation": "original",
+      "instruction": "Open the top layer of the drawer and put the bowl inside",
+      "contrast_group": "goal-3"
+    },
+    {
+      "id": "V2-012",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "位置",
+        "目标理解",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_goal_swap",
+      "task_id": 5,
+      "seed": 33,
+      "max_steps": 300,
+      "perturbation": "swap",
+      "instruction": "Push the plate to the front of the stove"
+    },
+    {
+      "id": "V2-013",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "物体",
+        "目标理解",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_goal_object",
+      "task_id": 7,
+      "seed": 33,
+      "max_steps": 300,
+      "perturbation": "object",
+      "instruction": "Turn on the stove"
+    },
+    {
+      "id": "V2-014",
+      "track": "libero_pro1",
+      "difficulty": "medium",
+      "capabilities": [
+        "语言",
+        "目标理解",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_goal_lan",
+      "task_id": 8,
+      "seed": 33,
+      "max_steps": 300,
+      "perturbation": "lan",
+      "instruction": "place the bowl on top of the plate"
+    },
+    {
+      "id": "V2-015",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "任务逻辑",
+        "目标理解",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_goal_task",
+      "task_id": 3,
+      "seed": 33,
+      "max_steps": 300,
+      "perturbation": "task",
+      "instruction": "Open the top layer of the drawer and put the cream cheese inside",
+      "contrast_group": "goal-3"
+    },
+    {
+      "id": "V2-016",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "原始",
+        "多步规划",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_10",
+      "task_id": 4,
+      "seed": 34,
+      "max_steps": 520,
+      "perturbation": "original",
+      "instruction": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "contrast_group": "goal-4"
+    },
+    {
+      "id": "V2-017",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "位置",
+        "多步规划",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_10_swap",
+      "task_id": 5,
+      "seed": 34,
+      "max_steps": 520,
+      "perturbation": "swap",
+      "instruction": "pick up the book and place it in the back compartment of the caddy"
+    },
+    {
+      "id": "V2-018",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "物体",
+        "多步规划",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_10_object",
+      "task_id": 1,
+      "seed": 34,
+      "max_steps": 520,
+      "perturbation": "object",
+      "instruction": "put both the cream cheese box and the butter in the basket"
+    },
+    {
+      "id": "V2-019",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "语言",
+        "多步规划",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_10_lan",
+      "task_id": 8,
+      "seed": 34,
+      "max_steps": 520,
+      "perturbation": "lan",
+      "instruction": "place both moka pots on stove"
+    },
+    {
+      "id": "V2-020",
+      "track": "libero_pro1",
+      "difficulty": "hard",
+      "capabilities": [
+        "任务逻辑",
+        "多步规划",
+        "S2",
+        "S1"
+      ],
+      "suite": "libero_10_task",
+      "task_id": 4,
+      "seed": 34,
+      "max_steps": 520,
+      "perturbation": "task",
+      "instruction": "put the yellow and white mug on the left plate and put the white mug on the right plate",
+      "contrast_group": "goal-4"
+    },
+    {
+      "id": "V2-021",
+      "track": "libero_dynamic",
+      "difficulty": "easy",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task01__l1__traj02",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the cream cheese and place it in the basket",
+      "speed_group": "P1"
+    },
+    {
+      "id": "V2-022",
+      "track": "libero_dynamic",
+      "difficulty": "easy",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task01__l1__traj02",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the cream cheese and place it in the basket",
+      "speed_group": "P1"
+    },
+    {
+      "id": "V2-023",
+      "track": "libero_dynamic",
+      "difficulty": "easy",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task01__l1__traj02",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the cream cheese and place it in the basket",
+      "speed_group": "P1"
+    },
+    {
+      "id": "V2-024",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "曲线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task00__l2__traj01",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "speed_group": "P2"
+    },
+    {
+      "id": "V2-025",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "曲线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task00__l2__traj01",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "speed_group": "P2"
+    },
+    {
+      "id": "V2-026",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "曲线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task00__l2__traj01",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "speed_group": "P2"
+    },
+    {
+      "id": "V2-027",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "折线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task05__l3__traj03",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "plate_1"
+      ],
+      "instruction": "Push the plate to the front of the stove",
+      "speed_group": "P3"
+    },
+    {
+      "id": "V2-028",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "折线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task05__l3__traj03",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "plate_1"
+      ],
+      "instruction": "Push the plate to the front of the stove",
+      "speed_group": "P3"
+    },
+    {
+      "id": "V2-029",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "折线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task05__l3__traj03",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "plate_1"
+      ],
+      "instruction": "Push the plate to the front of the stove",
+      "speed_group": "P3"
+    },
+    {
+      "id": "V2-030",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task01__l1__traj04",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "butter_1",
+        "basket_1"
+      ],
+      "instruction": "put both the cream cheese box and the butter in the basket",
+      "speed_group": "P4"
+    },
+    {
+      "id": "V2-031",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task01__l1__traj04",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "butter_1",
+        "basket_1"
+      ],
+      "instruction": "put both the cream cheese box and the butter in the basket",
+      "speed_group": "P4"
+    },
+    {
+      "id": "V2-032",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "直线",
+        "同轨变速",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task01__l1__traj04",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "cream_cheese_1",
+        "butter_1",
+        "basket_1"
+      ],
+      "instruction": "put both the cream cheese box and the butter in the basket",
+      "speed_group": "P4"
+    },
+    {
+      "id": "V2-033",
+      "track": "libero_dynamic",
+      "difficulty": "easy",
+      "capabilities": [
+        "曲线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task00__l2__traj02",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "alphabet_soup_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the alphabet soup and place it in the basket"
+    },
+    {
+      "id": "V2-034",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "折线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task04__l3__traj04",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "ketchup_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the ketchup and place it in the basket"
+    },
+    {
+      "id": "V2-035",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "曲线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_object_task06__l2__traj00",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "butter_1",
+        "basket_1"
+      ],
+      "instruction": "Pick the butter and place it in the basket"
+    },
+    {
+      "id": "V2-036",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "折线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task02__l3__traj00",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl from table center and place it on the plate"
+    },
+    {
+      "id": "V2-037",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "曲线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task04__l2__traj03",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "wooden_cabinet_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate"
+    },
+    {
+      "id": "V2-038",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "直线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_spatial_task06__l1__traj04",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Pick the akita black bowl next to the cookies box and place it on the plate"
+    },
+    {
+      "id": "V2-039",
+      "track": "libero_dynamic",
+      "difficulty": "easy",
+      "capabilities": [
+        "曲线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task01__l2__traj03",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1"
+      ],
+      "instruction": "Put the bowl on the stove"
+    },
+    {
+      "id": "V2-040",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "折线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task03__l3__traj02",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1"
+      ],
+      "instruction": "Open the top layer of the drawer and put the bowl inside"
+    },
+    {
+      "id": "V2-041",
+      "track": "libero_dynamic",
+      "difficulty": "medium",
+      "capabilities": [
+        "折线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_goal_task08__l3__traj01",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "akita_black_bowl_1",
+        "plate_1"
+      ],
+      "instruction": "Put the bowl on the plate"
+    },
+    {
+      "id": "V2-042",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "折线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task04__l3__traj00",
+      "speed_mps": 0.03,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "porcelain_mug_1",
+        "white_yellow_mug_1"
+      ],
+      "instruction": "put the white mug on the left plate and put the yellow and white mug on the right plate"
+    },
+    {
+      "id": "V2-043",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "直线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task05__l1__traj03",
+      "speed_mps": 0.06,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "black_book_1"
+      ],
+      "instruction": "pick up the book and place it in the back compartment of the caddy"
+    },
+    {
+      "id": "V2-044",
+      "track": "libero_dynamic",
+      "difficulty": "hard",
+      "capabilities": [
+        "曲线",
+        "任务扩展",
+        "S1",
+        "S0"
+      ],
+      "item_id": "libero_10_task09__l2__traj04",
+      "speed_mps": 0.09,
+      "seed": 29,
+      "init_state_id": 32,
+      "max_steps": 600,
+      "moving_targets": [
+        "white_yellow_mug_1"
+      ],
+      "instruction": "put the yellow and white mug in the microwave and close it"
+    },
+    {
+      "id": "V2-045",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "三维定位",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickCube-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "移动方块至环境给定的三维目标点。"
+    },
+    {
+      "id": "V2-046",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "三维定位",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickCube-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "移动方块至环境给定的三维目标点。"
+    },
+    {
+      "id": "V2-047",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "曲面抓取",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PlaceSphere-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "把球放稳在容器上并松爪。"
+    },
+    {
+      "id": "V2-048",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "曲面抓取",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PlaceSphere-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "把球放稳在容器上并松爪。"
+    },
+    {
+      "id": "V2-049",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "非抓取接触",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PushCube-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "推动方块进入目标区域。"
+    },
+    {
+      "id": "V2-050",
+      "track": "maniskill3",
+      "difficulty": "easy",
+      "capabilities": [
+        "非抓取接触",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PushCube-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "推动方块进入目标区域。"
+    },
+    {
+      "id": "V2-051",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "堆叠",
+        "S1",
+        "S0"
+      ],
+      "env_id": "StackCube-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "把 A 块叠到 B 块上，松爪后保持稳定。"
+    },
+    {
+      "id": "V2-052",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "堆叠",
+        "S1",
+        "S0"
+      ],
+      "env_id": "StackCube-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "把 A 块叠到 B 块上，松爪后保持稳定。"
+    },
+    {
+      "id": "V2-053",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "姿态调整",
+        "S1",
+        "S0"
+      ],
+      "env_id": "LiftPegUpright-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "把平放的杆竖立在桌面上。"
+    },
+    {
+      "id": "V2-054",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "姿态调整",
+        "S1",
+        "S0"
+      ],
+      "env_id": "LiftPegUpright-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "把平放的杆竖立在桌面上。"
+    },
+    {
+      "id": "V2-055",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "物体泛化",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickSingleYCB-v1",
+      "seed": 8,
+      "max_steps": 50,
+      "instruction": "将随机 YCB 物体移动至环境指定的目标点。"
+    },
+    {
+      "id": "V2-056",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "物体泛化",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickSingleYCB-v1",
+      "seed": 9,
+      "max_steps": 50,
+      "instruction": "将随机 YCB 物体移动至环境指定的目标点。"
+    },
+    {
+      "id": "V2-057",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "轴向对齐",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PegInsertionSide-v1",
+      "seed": 8,
+      "max_steps": 100,
+      "instruction": "将销钉按指定方向水平插入孔座。"
+    },
+    {
+      "id": "V2-058",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "轴向对齐",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PegInsertionSide-v1",
+      "seed": 9,
+      "max_steps": 100,
+      "instruction": "将销钉按指定方向水平插入孔座。"
+    },
+    {
+      "id": "V2-059",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "精密插入",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PlugCharger-v1",
+      "seed": 8,
+      "max_steps": 200,
+      "instruction": "对齐插脚，将充电器插进插座。"
+    },
+    {
+      "id": "V2-060",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "精密插入",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PlugCharger-v1",
+      "seed": 9,
+      "max_steps": 200,
+      "instruction": "对齐插脚，将充电器插进插座。"
+    },
+    {
+      "id": "V2-061",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "多步堆叠",
+        "S1",
+        "S0"
+      ],
+      "env_id": "StackPyramid-v1",
+      "seed": 8,
+      "max_steps": 250,
+      "instruction": "并排放好红绿方块，将蓝块稳放在两者上方。"
+    },
+    {
+      "id": "V2-062",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "多步堆叠",
+        "S1",
+        "S0"
+      ],
+      "env_id": "StackPyramid-v1",
+      "seed": 9,
+      "max_steps": 250,
+      "instruction": "并排放好红绿方块，将蓝块稳放在两者上方。"
+    },
+    {
+      "id": "V2-063",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "工具使用",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PullCubeTool-v1",
+      "seed": 8,
+      "max_steps": 100,
+      "instruction": "用 L 形工具将远处方块拉入机械臂工作区。"
+    },
+    {
+      "id": "V2-064",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "工具使用",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PullCubeTool-v1",
+      "seed": 9,
+      "max_steps": 100,
+      "instruction": "用 L 形工具将远处方块拉入机械臂工作区。"
+    },
+    {
+      "id": "V2-065",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "拥挤场景",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickClutterYCB-v1",
+      "seed": 8,
+      "max_steps": 100,
+      "instruction": "从杂乱物体中选取指定目标，避开周围物体并移至目标点。",
+      "asset_check": "pending"
+    },
+    {
+      "id": "V2-066",
+      "track": "maniskill3",
+      "difficulty": "hard",
+      "capabilities": [
+        "拥挤场景",
+        "S1",
+        "S0"
+      ],
+      "env_id": "PickClutterYCB-v1",
+      "seed": 9,
+      "max_steps": 100,
+      "instruction": "从杂乱物体中选取指定目标，避开周围物体并移至目标点。",
+      "asset_check": "pending"
+    },
+    {
+      "id": "V2-067",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "关节操作",
+        "S1",
+        "S0"
+      ],
+      "env_id": "TurnFaucet-v1",
+      "seed": 8,
+      "max_steps": 200,
+      "instruction": "转动水龙头把手至目标角度。",
+      "asset_check": "pending"
+    },
+    {
+      "id": "V2-068",
+      "track": "maniskill3",
+      "difficulty": "medium",
+      "capabilities": [
+        "关节操作",
+        "S1",
+        "S0"
+      ],
+      "env_id": "TurnFaucet-v1",
+      "seed": 9,
+      "max_steps": 200,
+      "instruction": "转动水龙头把手至目标角度。",
+      "asset_check": "pending"
+    },
+    {
+      "id": "V2-069",
+      "track": "robodojo",
+      "difficulty": "medium",
+      "capabilities": [
+        "泛化",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "stack_blocks",
+      "seed": 0,
+      "layout": 15,
+      "dimension": "generalization",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "按场景要求堆叠积木。"
+    },
+    {
+      "id": "V2-070",
+      "track": "robodojo",
+      "difficulty": "medium",
+      "capabilities": [
+        "泛化",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "stack_bowls",
+      "seed": 1,
+      "layout": 16,
+      "dimension": "generalization",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "将三个碗依次套叠。"
+    },
+    {
+      "id": "V2-071",
+      "track": "robodojo",
+      "difficulty": "medium",
+      "capabilities": [
+        "泛化",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "push_T",
+      "seed": 2,
+      "layout": 17,
+      "dimension": "generalization",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "将 T 形物体推至灰色目标垫并对齐。"
+    },
+    {
+      "id": "V2-072",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "记忆",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "cover_blocks",
+      "seed": 0,
+      "layout": 18,
+      "dimension": "memory",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "依次盖住色块，记住颜色并按红、绿、蓝的顺序揭开。"
+    },
+    {
+      "id": "V2-073",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "记忆",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "press_by_number",
+      "seed": 1,
+      "layout": 19,
+      "dimension": "memory",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "按数字提示操作两个红色按钮，再按蓝色按钮确认。"
+    },
+    {
+      "id": "V2-074",
+      "track": "robodojo",
+      "difficulty": "frontier",
+      "capabilities": [
+        "记忆",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "match_and_pick_from_conveyor",
+      "seed": 2,
+      "layout": 20,
+      "dimension": "memory",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "记住传送带上首个物体，在同类物体再次出现时抓取。"
+    },
+    {
+      "id": "V2-075",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "build_tower",
+      "seed": 0,
+      "layout": 21,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "使用木块与木板搭塔。"
+    },
+    {
+      "id": "V2-076",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "insert_tubes",
+      "seed": 1,
+      "layout": 22,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "将三支试管逐一插进试管架。"
+    },
+    {
+      "id": "V2-077",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "deposit_coin",
+      "seed": 2,
+      "layout": 23,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "从支架取硬币并插入投币口。"
+    },
+    {
+      "id": "V2-078",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "plug_in_charger",
+      "seed": 0,
+      "layout": 24,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "对准插座并插入充电器。"
+    },
+    {
+      "id": "V2-079",
+      "track": "robodojo",
+      "difficulty": "frontier",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "insert_key",
+      "seed": 1,
+      "layout": 25,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "将钥匙交到另一只手，插入锁孔并旋转。"
+    },
+    {
+      "id": "V2-080",
+      "track": "robodojo",
+      "difficulty": "frontier",
+      "capabilities": [
+        "精度",
+        "双臂",
+        "S1",
+        "S0"
+      ],
+      "task_name": "fasten_screws",
+      "seed": 2,
+      "layout": 26,
+      "dimension": "precision",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "把螺丝分别插入同色螺母并拧紧。"
+    },
+    {
+      "id": "V2-081",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "长程",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "fill_egg_holder",
+      "seed": 0,
+      "layout": 27,
+      "dimension": "long-horizon",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "将四枚鸡蛋从篮中移入蛋盒并合上盖子。"
+    },
+    {
+      "id": "V2-082",
+      "track": "robodojo",
+      "difficulty": "frontier",
+      "capabilities": [
+        "长程",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "organize_table",
+      "seed": 1,
+      "layout": 28,
+      "dimension": "long-horizon",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "摆放闹钟、手办与鼠标，然后把键盘推入指定区域。"
+    },
+    {
+      "id": "V2-083",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "开放指令",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "stack_blocks_by_language",
+      "seed": 2,
+      "layout": 29,
+      "dimension": "open",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "按环境指令指定的颜色顺序堆叠积木。"
+    },
+    {
+      "id": "V2-084",
+      "track": "robodojo",
+      "difficulty": "hard",
+      "capabilities": [
+        "开放指令",
+        "双臂",
+        "S1",
+        "S2"
+      ],
+      "task_name": "classify_objects_by_language",
+      "seed": 0,
+      "layout": 30,
+      "dimension": "open",
+      "env_cfg": "arx_x5_rgbd_local.yml",
+      "instruction": "按环境生成的语言指令分类摆放物体。"
+    },
+    {
+      "id": "V2-085",
+      "track": "roboarc",
+      "difficulty": "medium",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "沿三维曲线移动，保持环与导线之间的间隙。",
+      "task_id": "roboarc-buzz-wire-3d-06-i01",
+      "family": "buzz_wire_3d",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "very_easy"
+    },
+    {
+      "id": "V2-086",
+      "track": "roboarc",
+      "difficulty": "medium",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 1,
+      "instruction": "沿三维曲线移动，保持环与导线之间的间隙。",
+      "task_id": "roboarc-buzz-wire-3d-02-i01",
+      "family": "buzz_wire_3d",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easier"
+    },
+    {
+      "id": "V2-087",
+      "track": "roboarc",
+      "difficulty": "medium",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 2,
+      "instruction": "调整带刺物体的姿态，使其穿过笼架开口。",
+      "task_id": "roboarc-hedgehog-in-cage-02-i01",
+      "family": "hedgehog_in_cage",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easier"
+    },
+    {
+      "id": "V2-088",
+      "track": "roboarc",
+      "difficulty": "medium",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "在狭窄机构内调整姿态，满足开锁约束。",
+      "task_id": "roboarc-lock-picking-03-i01",
+      "family": "lock_picking",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easy"
+    },
+    {
+      "id": "V2-089",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 1,
+      "instruction": "沿三维曲线移动，保持环与导线之间的间隙。",
+      "task_id": "roboarc-buzz-wire-3d-07-i01",
+      "family": "buzz_wire_3d",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easier"
+    },
+    {
+      "id": "V2-090",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 2,
+      "instruction": "沿三维曲线移动，保持环与导线之间的间隙。",
+      "task_id": "roboarc-buzz-wire-3d-04-i01",
+      "family": "buzz_wire_3d",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "medium"
+    },
+    {
+      "id": "V2-091",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "调整带刺物体的姿态，使其穿过笼架开口。",
+      "task_id": "roboarc-hedgehog-in-cage-03-i01",
+      "family": "hedgehog_in_cage",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easy"
+    },
+    {
+      "id": "V2-092",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 1,
+      "instruction": "调整带刺物体的姿态，使其穿过笼架开口。",
+      "task_id": "roboarc-hedgehog-in-cage-08-i01",
+      "family": "hedgehog_in_cage",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easier"
+    },
+    {
+      "id": "V2-093",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 2,
+      "instruction": "在狭窄机构内调整姿态，满足开锁约束。",
+      "task_id": "roboarc-lock-picking-04-i01",
+      "family": "lock_picking",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "medium"
+    },
+    {
+      "id": "V2-094",
+      "track": "roboarc",
+      "difficulty": "hard",
+      "capabilities": [
+        "柔性穿引",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "将纤维与前端护套穿过固定环，同时维持末端锚定。",
+      "task_id": "roboarc-fiber-bundling-02-i01",
+      "family": "fiber_bundling",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easier"
+    },
+    {
+      "id": "V2-095",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 1,
+      "instruction": "沿三维曲线移动，保持环与导线之间的间隙。",
+      "task_id": "roboarc-buzz-wire-3d-10-i01",
+      "family": "buzz_wire_3d",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "hard"
+    },
+    {
+      "id": "V2-096",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 2,
+      "instruction": "调整带刺物体的姿态，使其穿过笼架开口。",
+      "task_id": "roboarc-hedgehog-in-cage-06-i01",
+      "family": "hedgehog_in_cage",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "hard"
+    },
+    {
+      "id": "V2-097",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "调整带刺物体的姿态，使其穿过笼架开口。",
+      "task_id": "roboarc-hedgehog-in-cage-07-i01",
+      "family": "hedgehog_in_cage",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easy"
+    },
+    {
+      "id": "V2-098",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "窄通道",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 1,
+      "instruction": "在狭窄机构内调整姿态，满足开锁约束。",
+      "task_id": "roboarc-lock-picking-05-i01",
+      "family": "lock_picking",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "hard"
+    },
+    {
+      "id": "V2-099",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "柔性穿引",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 2,
+      "instruction": "将纤维与前端护套穿过固定环，同时维持末端锚定。",
+      "task_id": "roboarc-fiber-bundling-04-i01",
+      "family": "fiber_bundling",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "medium"
+    },
+    {
+      "id": "V2-100",
+      "track": "roboarc",
+      "difficulty": "frontier",
+      "capabilities": [
+        "柔性穿引",
+        "S0",
+        "S1"
+      ],
+      "instance_seed": 0,
+      "instruction": "将纤维与前端护套穿过固定环，同时维持末端锚定。",
+      "task_id": "roboarc-fiber-bundling-08-i01",
+      "family": "fiber_bundling",
+      "robot": "franka-robotiq-2f85",
+      "roboarc_rating": "easy"
+    }
+  ]
+}

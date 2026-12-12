@@ -734,3 +734,62 @@ section { margin-bottom: 48px; }
 @media (max-width: 640px) {
   .kpi-grid, .track-cards, .modal-previews { grid-template-columns: 1fr; }
 }
+/* Versioned research workspace */
+:root {--indigo:#4338ca;--muted:#52647e}
+[hidden]{display:none!important}
+section{scroll-margin-top:108px}
+button,select{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #858def;outline-offset:3px}
+a{color:var(--indigo);text-underline-offset:3px}
+.intro{display:grid;grid-template-columns:1.4fr minmax(300px,.85fr);align-items:center;gap:32px}
+.hero h1{font-size:clamp(28px,3vw,40px);letter-spacing:-.04em}
+.hero p{line-height:1.8;font-size:15px;max-width:580px}
+.versions{background:#e6ebf7;display:inline-flex;padding:4px;border-radius:11px;gap:3px;margin:0 8px 8px 0}
+.versions button{border:none;color:var(--ink-2);background:transparent;font-weight:600;font-size:14px;border-radius:8px;padding:8px 18px}
+.versions button[aria-pressed=true]{color:white;background:var(--indigo);box-shadow:0 2px 6px #33358022}
+.scene{display:grid;width:100%;background:#162139;gap:2px;grid-template-columns:1fr 1fr;padding:0;overflow:hidden;border-radius:14px;border:0;color:white;text-align:left}
+.scene img{width:100%;aspect-ratio:1.18;object-fit:cover}
+.scene span{grid-column:1/-1;font:12px/1.5 var(--font-mono);padding:8px 14px}
+.kpi-grid{margin-top:24px}
+.kpi-card:nth-child(2) .kpi-val,.kpi-card:nth-child(3) .kpi-val{color:#08786c}
+.kpi-card:nth-child(4) .kpi-val{color:#a05608}
+.card,.track-card,.task-card,.modal-details>div{min-width:0;overflow-wrap:anywhere}
+#matrixHost,.table-wrap{overflow:auto;max-width:100%}
+#designHost a{font-weight:650;text-decoration:none}
+#designHost>div{line-height:1.65}
+.track-card .badge{white-space:normal}
+.track-card>div:first-child{flex-wrap:wrap}
+.track-card h4{font:600 12px/1.5 var(--font-mono);margin:10px 0}
+.speed{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.4fr);align-items:center;gap:24px;margin-top:18px}
+.speed h3,.speed p{margin:4px 0}
+.speed p,.protocols p,.review p{font-size:14px;color:var(--muted);line-height:1.75}
+.review{margin-top:14px;padding:14px 18px;background:white;border:1px solid var(--border);border-radius:12px;font-size:14px}
+.review summary{font-weight:650;cursor:pointer}
+.protocols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:12px}
+.protocols>div{display:flex;flex-direction:column;align-items:start}
+.protocols .btn-secondary{margin-top:auto}
+.protocols .protocolNote{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid var(--border);font-size:13px}
+.scope{max-width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--ink)}
+.frameLabel{font-size:12px;color:#475a71;line-height:1.5;margin:6px 0}
+.badge-status-untested{color:#536680}
+.pill-group{flex-wrap:wrap;max-width:100%}
+.modal-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.modal h3,.modal pre,.modal code{overflow-wrap:anywhere}
+.cmd-block{max-height:330px;overflow:auto}
+.task-instr{min-height:40px}
+.preview-box img{object-fit:contain}
+@media(max-width:1100px){.topbar-inner{gap:8px}.topbar{position:static}.nav-links{order:3;width:100%;flex-wrap:wrap}.intro{gap:18px}.overview-grid,.workbench-grid{grid-template-columns:1fr}section{scroll-margin-top:10px}}
+@media(max-width:760px){
+ .container{padding:14px 12px 60px}.intro,.speed,.protocols,.modal-details{grid-template-columns:100%}
+ .topbar-inner{padding:12px;gap:10px}.nav-links{gap:1px;justify-content:space-between}.nav-links a{font-size:12px;padding:4px}
+ .topbar-right,.task-footer,.task-footer>div{flex-wrap:wrap;gap:6px}.live-badge{display:none}.mode-select-wrap{padding:5px}
+ .hero,.card,.modal{padding:14px}.hero h1{font-size:29px}.hero p{font-size:14px;margin-bottom:12px}
+ .kpi-grid,.track-cards{grid-template-columns:1fr 1fr;gap:8px}.kpi-grid{margin-top:12px}
+ .kpi-card:last-child,.track-card:last-child{grid-column:1/-1}.kpi-card,.track-card{padding:10px}
+ .kpi-val{font-size:21px}.track-card h4{font-size:11px}.section-head h2{font-size:21px}
+ .track-card .track-meta{font-size:11px}.modal-backdrop{padding:8px}
+ .matrix-table td,.matrix-table th{padding:6px 3px;font-size:10px}
+ .matrix-cell-btn{padding:6px 4px;min-width:27px}.matrix-table .badge{font-size:10px;white-space:normal}
+ .task-grid{grid-template-columns:100%}.search-input{min-width:100%;width:100%}.section-head>div{max-width:100%;flex-wrap:wrap}
+ .versions button{padding:7px 12px}.scene img{aspect-ratio:1.3}.toolbar-row{gap:7px}
+}

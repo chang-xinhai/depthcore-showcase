@@ -21,6 +21,8 @@ const DEPTH_MODES = ["gt", "stereo", "mono_dav2", "no_depth"];
 
 const state = {
   manifest: null,
+  version: new URLSearchParams(location.search).get("version")==="v1"?"v1":"v2",
+  catalogs:null,facet:"all",
   results: {},
   jobs: [],
   paths: {},
@@ -39,6 +41,120 @@ const state = {
   canWrite: false,
   adminToken: localStorage.getItem("dc100_admin_token") || "",
 };
+
+const labels = ["原始","位置","物体","语言","任务逻辑"];
+const sources = ["https://github.com/Zxy-MLlab/LIBERO-PRO","https://github.com/renshaojie233/LIBERO-Dynamic","https://maniskill.readthedocs.io/en/latest/tasks/table_top_gripper/index.html","https://robodojo-benchmark.com/doc/sim-tasks/","https://github.com/mll-lab-nu/RoboARC#tasks"];
+const statusLabels=["有执行入口","有执行入口","感知适配","待桥接","待桥接"];
+const perturb={original:labels[0],swap:labels[1],object:labels[2],lan:labels[3],task:labels[4]};
+const isV2=()=>state.version==="v2";
+const activeEpisodes=()=>state.manifest.episodes;
+const activeResults=()=>Object.fromEntries(DEPTH_MODES.map(m=>[m,Object.fromEntries(activeEpisodes()
+  .filter(e=>getResult(e.id,m).status!=="untested").map(e=>[e.id,getResult(e.id,m)]))]));
+function dimension(e){
+  if(e.track===TRACK_ORDER[0]) return perturb[e.perturbation||e.suite.split("_").pop()];
+  if(e.track===TRACK_ORDER[1]) return ["直线","曲线","折线"][+e.item_id.split("__")[1][1]-1];
+  if(e.track===TRACK_ORDER[2]) return e.env_id.replace("-v1","");
+  if(e.track===TRACK_ORDER[3]) return e.dimension ? e.capabilities[0] : (e.task_name==="stack_blocks"?"泛化":e.task_name==="match_and_pick_from_conveyor"?"记忆":"精度");
+  return e.family==="fiber_bundling"?"柔性穿引":"窄通道";
+}
+function getStage(e) {
+  if(e.asset_check) return "待补资产";
+  if(e.allow_formal_subset) return "正式集重合";
+  return statusLabels[TRACK_ORDER.indexOf(e.track)];
+}
+function cleanEpisode(e){
+  const {previews,...fields}=e;
+  return {...fields,stage:getStage(e)};
+}
+function selectedEpisodes(){return activeEpisodes().filter(e=>state.selected.has(e.id))}
+function exportJSON(data,name) {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="dc100_"+state.version+"_"+name+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function params(){
+  return {depth_mode:state.depthMode,seg_mode:$("#wbSegMode").value,s2_latency_seconds:+$("#wbS2Latency").value,
+    s1_latency_seconds:0.02,curobo_port:Number($("#wbCuroboPort").value)};
+}
+function bundle(eps,withParams=false){
+  return {name:"DepthCore-Bench-100",version:state.manifest.version,count:eps.length,
+    ...(withParams?{requested_parameters:params()}:{}),episodes:eps.map(cleanEpisode)};
+}
+function savePlan(type) {
+  const pairs=activeEpisodes().filter(e=>e.speed_group);
+  const sample=activeEpisodes().filter(e=>e.track===TRACK_ORDER[0]&&e.contrast_group || e.speed_group);
+  const variants=type==="latency"?[1,5,10].map(n=>({s2_latency_seconds:n})):
+    type==="depth"?DEPTH_MODES.map(d=>({depth_mode:d})):
+    [{s2_replan:true,s1_tracking:true,s0:"MPC_ESDF"},{s2_replan:false,s1_tracking:true,s0:"MPC_ESDF"},
+    {s2_replan:true,s1_tracking:false,s0:"MPC_ESDF"},{s2_replan:true,s1_tracking:true,s0:"MPC_no_ESDF"},{s2_replan:true,s1_tracking:true,s0:"cuRobo_v1"}];
+  const base={seg_mode:"gt",depth_mode:"gt",s1_latency_seconds:0.02,s2_latency_seconds:1};
+  const trials=(type==="depth"?sample:pairs).flatMap(e=>variants.map((v,i)=>({
+    trial_id:e.id+"-"+type+"-"+(i+1),episode:cleanEpisode(e),settings:{...base,...v}})));
+  exportJSON({protocol:type,version:state.manifest.version,plan_only:true,count:trials.length,trials},type);
+}
+function switchVersion(v){
+  if(!state.catalogs?.[v])return;
+  state.version=v;state.manifest=state.catalogs[v];
+  const u=new URL(location.href);u.searchParams.set("version",v);history.replaceState({}, "",u);
+  closeDetailModal();
+  state.selected.clear();state.search="";state.filterDiff=state.filterTrack=state.filterStatus=state.facet="all";
+  $("#searchInput").value="";$("#savedFilesBox").textContent="";
+  renderAll();
+}
+function renderScope(){
+  const v=isV2(),eps=activeEpisodes();
+  $$("[data-ver]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ver===state.version)));
+  $("#summary").textContent=v?"在五个仿真基准中选取 100 个回合，检验语义规划、深度跟踪和运动控制。V2 正在验证，暂不报告综合分数。":"保留初版 100 个回合，用于复查已知失败和版本回归。题目偏向困难场景，分数不代表原基准平均水平。";
+  const id=v?"V2-006":"DC100-007", e=eps.find(x=>x.id===id),p=e.previews;
+  $("#sceneHost").innerHTML=p?.rgb?'<button class="scene" id="sceneBtn"><img src="'+p.rgb+'" alt="空间指代场景彩色图"><img src="'+p.depth+'" alt="深度伪彩色图"><span>'+id+' · 空间指代　/　RGB + 深度'+(v?"初帧":"示意")+'　↗</span></button>':"";
+  $("#sceneBtn")?.addEventListener("click",()=>openDetailModal(id));
+  for(const k of ["paired","contrast"]) $('[data-preset="'+k+'"]').hidden=!v;
+  $("#trackSelect").innerHTML='<option value="all">全部轨道</option>'+TRACK_ORDER.map(t=>'<option value="'+t+'">'+TRACK_SHORT[t]+'</option>').join("");
+  const facets=[...new Set(eps.map(dimension))];
+  $("#facetSelect").innerHTML='<option value="all">全部维度</option>'+facets.map(f=>'<option>'+esc(f)+'</option>').join("");
+  $$("#diffPills [data-diff]").forEach(b=>{let d=b.dataset.diff;if(d!=="all") b.textContent=DIFF_LABELS[d]+" ("+eps.filter(e=>e.difficulty===d).length+")"});
+  syncFilterControls();
+  const rules=v?[
+    "四套件各含原始、位置、物体、语言、任务逻辑各 1 题。保留 4 组原始与改目标对照，环境替换待补。",
+    "4 条路径各测 3 档速度，另选 12 个任务。排除原正式集的 4 个基础任务。",
+    "12 个桌面任务各 2 个种子，使用注册步数。新增杂乱取物与水龙头操作，4 题待补资产。",
+    "精度 6、泛化 3、记忆 3、长程 2、开放指令 2。保留原生分阶段得分。",
+    "单臂 Franka + Robotiq 覆盖 16/18 个任务。窄通道 13、柔性穿引 3，外观种子轮换。"
+  ]:[
+    "位置交换 18、物体 1、语言 1。未覆盖任务逻辑与环境变化。",
+    "17 个基础任务，未覆盖 0.03 m/s。7 组重复任务同时改变轨迹和速度。",
+    "10 个桌面任务，24 条使用延长步数。环境可重置，完整策略待验证。",
+    "精度 12、泛化 2、记忆 2。缺少长程与开放指令。",
+    "13 个窄通道和 3 个柔性穿引任务，外观种子均为 0。"
+  ];
+  $("#designHost").innerHTML=rules.map((t,i)=>'<div><a target="_blank" rel="noopener" href="'+sources[i]+'">'+TRACK_SHORT[TRACK_ORDER[i]]+' ↗</a>　'+t+'</div>').join("");
+  const dyn=eps.filter(e=>e.track===TRACK_ORDER[1]);
+  const speeds=[.03,.06,.09],families=["直线","曲线","折线"];
+  $("#compare").innerHTML='<div class="card speed"><div><h3>动态轨迹与速度</h3><p>'+(v?'每类轨迹和每档速度各 8 题。点击右侧数字查看对应回合。':'高速样本集中在曲线与折线。点击数字查看具体题目。')+'</p></div><div class="table-wrap"><table class="matrix-table"><thead><tr><th>轨迹</th>'+speeds.map(x=>'<th>'+x+' m/s</th>').join("")+'</tr></thead><tbody>'+families.map((f,i)=>'<tr><td>L'+(i+1)+' · '+f+'</td>'+speeds.map(x=>{
+    const n=dyn.filter(e=>e.speed_mps===x&&dimension(e)===f).length;
+    return '<td><button class="matrix-cell-btn" data-speed="'+x+'" data-family="'+f+'" '+(n?'':'disabled')+'>'+n+'</button></td>';
+  }).join("")+'</tr>').join("")+'</tbody></table></div></div>';
+  $$("[data-speed]").forEach(b=>b.onclick=()=>{
+    $("#clearFiltersBtn").click();state.filterTrack=TRACK_ORDER[1];state.facet=b.dataset.family;
+    $("#searchInput").value=state.search=b.dataset.speed+" m/s";syncFilterControls();renderTrackCards();renderExplorer();$("#explorer").scrollIntoView();
+  });
+  $("#protocols").innerHTML=(v?[
+    ["latency","推理延迟","12 条同轨变速条件 × 1、5、10 秒。固定 S1 延迟 20 ms，记录完成率和 S2 调用数。",36],
+    ["depth","深度输入","8 条目标对照加 12 条动态条件，固定真值分割，对比 GT、双目、单目与无深度。",80],
+    ["architecture","系统组件","12 条动态条件，对比完整系统、关闭重规划、关闭跟踪、关闭 ESDF 和替换规划器。",60]
+  ].map(([k,title,desc,n])=>'<div><strong>'+title+'</strong><p>'+desc+'</p><button class="btn-secondary" data-plan="'+k+'">下载 '+n+' 次实验计划 ↓</button></div>').join(""):'<div>V1 用于复查已知问题。请切换至 V2 下载同轨变速、深度和系统组件的配对实验计划。</div>')+'<p class="protocolNote">计划文件描述目标配置。部分输入与组件开关尚未接入执行脚本。S0 的 MPC 可直接读取深度更新 ESDF，消融时需记录 S1 和 S0 的实际输入。</p>';
+  $$("[data-plan]").forEach(b=>b.onclick=()=>savePlan(b.dataset.plan));
+  $("#jobPanel").hidden=state.staticMode;
+}
+function smokeAllowed(e){
+  return e.env_id==="StackCube-v1"&&["gt","no_depth"].includes(state.depthMode)&&$("#wbSegMode").value==="gt";
+}
+function previewCaption(e){
+  const p=e.previews;
+  if(p?.range_m) return "仿真初帧 · 深度色标 "+p.range_m.map(x=>x.toFixed(2)).join("–")+" m";
+  if(p?.rgb||p?.gif) return "同任务示意 · 布局与初态以运行参数为准";
+  return e.asset_check?"待补仿真资产":"尚未采集该题预览";
+}
 
 function authHeaders(extra = {}) {
   const h = { ...extra };
@@ -113,13 +229,15 @@ function epInstruction(ep) {
 }
 
 function getResult(epId, mode = state.depthMode) {
-  return (state.results[mode] && state.results[mode][epId]) || { status: "untested" };
+  const r=state.results[mode]?.[epId];
+  return r && r.source!=="live_smoke_api" ? r : {status:"untested"};
 }
 
 function getFilteredEpisodes() {
   if (!state.manifest) return [];
   const q = state.search.trim().toLowerCase();
   return state.manifest.episodes.filter((ep) => {
+    if (state.facet !== "all" && dimension(ep)!==state.facet) return false;
     if (state.filterTrack !== "all" && ep.track !== state.filterTrack) return false;
     if (state.filterDiff !== "all" && ep.difficulty !== state.filterDiff) return false;
     const st = getResult(ep.id).status || "untested";
@@ -144,7 +262,7 @@ function getFilteredEpisodes() {
 
 async function fetchBenchmark() {
   let data = null;
-  try {
+  if(!document.querySelector('meta[name="static-bench"]')) try {
     const res = await fetch("api/benchmark", { headers: authHeaders(), cache: "no-store" });
     if (res.ok) {
       const ct = (res.headers.get("content-type") || "").toLowerCase();
@@ -166,7 +284,23 @@ async function fetchBenchmark() {
     state.canWrite = false;
   }
 
-  state.manifest = data.manifest;
+  if(!state.catalogs) {
+    const [v2,frames]=await Promise.all(["manifest_v2.json","frames_v2.json"].map(async path=>{
+      const r=await fetch(path);if(!r.ok)throw Error(path);return r.json()
+    }));
+    const old=data.manifest;
+    for(const e of old.episodes){
+      if(e.id==="DC100-012")e.instruction="Lift the black bowl between the plate and ramekin and set it on the plate.";
+      if(e.task_name==="stack_blocks") e.previews={};
+      if(e.previews?.gif&&!e.previews.gif.includes(e.task_id.slice(8,-4)))e.previews={};
+    }
+    for(const e of v2.episodes) {
+      const match=old.episodes.find(x=>x.track===e.track && (e.task_name?x.task_name===e.task_name:e.track==="roboarc"&&x.task_id===e.task_id));
+      e.previews=frames[e.id]||match?.previews||{};
+    }
+    state.catalogs={v1:old,v2};
+  }
+  state.manifest=state.catalogs[state.version];
   state.results = data.results || {};
   state.jobs = data.jobs || [];
   state.paths = data.paths || {};
@@ -237,12 +371,13 @@ async function triggerLiveSmoke(epId) {
     showToast(state.staticMode ? "公开只读站不支持远程触发 GPU 冒烟测试" : "请先解锁管理员口令后再运行冒烟测试");
     return;
   }
-  const dm = state.depthMode === "no_depth" ? "no_depth" : "gt";
+  if(!smokeAllowed(activeEpisodes().find(e=>e.id===epId))) return;
+  const dm=state.depthMode;
   showToast(`正在后台启动 ${epId} (${dm}) 闭环测试...`);
   const res = await fetch("api/run_smoke", {
     method: "POST",
     headers: authHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ episode_id: epId, depth_mode: dm }),
+    body: JSON.stringify({ episode_id: epId, depth_mode: dm, version:state.version }),
   });
   const data = await res.json();
   if (!res.ok || !data.ok) {
@@ -277,44 +412,18 @@ async function pollJobsSoon() {
 
 function renderKPIs() {
   const eps = state.manifest.episodes;
-  const modeBucket = state.results[state.depthMode] || {};
-  let tested = 0, passed = 0, failed = 0;
-  for (const ep of eps) {
-    const r = modeBucket[ep.id];
-    if (r && (r.status === "pass" || r.status === "fail")) {
-      tested++;
-      if (r.status === "pass") passed++;
-      if (r.status === "fail") failed++;
-    }
-  }
-  const sr = tested ? `${((100 * passed) / tested).toFixed(1)}%` : "—";
-  $("#kpiGrid").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">基准总规模</div>
-      <div class="kpi-val">100 <span style="font-size:13px;font-weight:500;color:var(--muted);">episodes</span></div>
-      <div class="kpi-sub">5 轨道 · 4 物理引擎 · 100% 含米制深度</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">本体兼容性</div>
-      <div class="kpi-val" style="color:var(--indigo);">84%</div>
-      <div class="kpi-sub">84 题单臂 7-DoF Panda · 16 题 ARX-X5</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">立即可跑覆盖</div>
-      <div class="kpi-val" style="color:var(--teal);">68 / 100</div>
-      <div class="kpi-sub">Track A (20) + B (24) + C (24) 已就绪</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">困难 / 前沿占比</div>
-      <div class="kpi-val" style="color:var(--amber);">58%</div>
-      <div class="kpi-sub">Easy 16 · Med 26 · Hard 48 · Frontier 10</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">当前模态进度 (<code>${esc(state.depthMode)}</code>)</div>
-      <div class="kpi-val" style="color:var(--emerald);">${sr}</div>
-      <div class="kpi-sub">已测 ${tested}/100 · Pass ${passed} · Fail ${failed}</div>
-    </div>
-  `;
+  const tested=eps.filter(e=>["pass","fail"].includes(getResult(e.id).status));
+  const passed=tested.filter(e=>getResult(e.id).status==="pass").length;
+  const frames=eps.filter(e=>e.previews?.range_m).length;
+  const cards=[
+    ["评测条件",eps.length,"五个来源 · 四档自定难度"],
+    ["已有三系统入口",44,"LIBERO 静态 20 · 动态 24"],
+    ["感知与步进已验证",isV2()?20:24,isV2()?"ManiSkill3 · 另 4 题待补资产":"ManiSkill3 · 仅环境与感知"],
+    ["待接入控制与判分",32,"RoboDojo 16 · RoboARC 16"],
+    ["当前已判分 · "+state.depthMode,tested.length+" / 100",tested.length?"通过 "+passed+" · 失败 "+(tested.length-passed):"暂无完整任务成绩"]
+  ];
+  $("#kpiGrid").innerHTML=cards.map(([a,b,c])=>'<div class="kpi-card"><div class="kpi-label">'+a+'</div><div class="kpi-val">'+b+'</div><div class="kpi-sub">'+c+'</div></div>').join("");
+  $("#explorerCountDesc").textContent="显示 "+getFilteredEpisodes().length+" / 100 题 · 已选 "+state.selected.size+" 题 · "+(frames?frames+" 条实采初帧，其余按题标注":"V1 图片仅作同任务示意");
   $("#selectedCountBadge").textContent = String(state.selected.size);
 }
 
@@ -351,8 +460,9 @@ function renderMatrixAndTracks() {
   html += `<td><button class="matrix-cell-btn" data-mtrack="all" data-mdiff="all">100</button></td></tr></tbody></table>`;
   $("#matrixHost").innerHTML = html;
 
-  $$(".matrix-cell-btn:not(.zero)").forEach((btn) => {
+  $$("#matrixHost .matrix-cell-btn:not(.zero)").forEach((btn) => {
     btn.addEventListener("click", () => {
+      state.facet="all";state.filterStatus="all";$("#searchInput").value=state.search="";
       state.filterTrack = btn.dataset.mtrack;
       state.filterDiff = btn.dataset.mdiff;
       syncFilterControls();
@@ -362,32 +472,25 @@ function renderMatrixAndTracks() {
     });
   });
 
-  $("#designHost").innerHTML = `
-    <div><strong>1. 度量深度核心证明：</strong>覆盖 LIBERO-PRO1 Object Swap（无深度 10/10→0/10）、ManiSkill3 毫米级插孔（<code>PegInsertionSide / PlugCharger</code>）与 RoboDojo 强深度差任务（<code>insert_tubes</code> GT 80% vs DAV2 55%）。</div>
-    <div><strong>2. 精准狙击 Dynamic 失分类：</strong>Track B 专门配置 14 道动态短板题——底部/顶层抽屉、微波炉关门、双摩卡壶、动态推盘、收纳格后槽（覆盖 0.06 / 0.09 m/s）。</div>
-    <div><strong>3. 跨仿真器与三系统解耦验证：</strong>Track C 用未修改的 <code>manipulation/system1/</code> 直接驱动 SAPIEN 3 Franka；Track E 精选 RoboARC 18 题中的 16 道单臂 Franka 窄通道谜题作为前沿天花板。</div>
-    <div><strong>4. 便捷测试闭环：</strong>所有轨道复用官方 Grader；支持多选一键保存子集清单、按深度模态分桶记录结果、在线运行 ManiSkill3 闭环冒烟。</div>
-  `;
-
   renderTrackCards();
 }
 
 function renderTrackCards() {
   const tracks = state.manifest.tracks;
   const eps = state.manifest.episodes;
-  const bucket = state.results[state.depthMode] || {};
+  const bucket = activeResults()[state.depthMode];
   let html = "";
   for (const tr of TRACK_ORDER) {
     const info = tracks[tr];
     const tEps = eps.filter((e) => e.track === tr);
     const passN = tEps.filter((e) => bucket[e.id]?.status === "pass").length;
     const failN = tEps.filter((e) => bucket[e.id]?.status === "fail").length;
-    const ready = info.adapter_status.startsWith("ready");
+    const ready=TRACK_ORDER.indexOf(tr)<2;
     html += `
       <div class="track-card ${state.filterTrack === tr ? "active" : ""}" data-track-card="${tr}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
           <span class="badge badge-${tr}">${TRACK_SHORT[tr]}</span>
-          <span class="badge ${ready ? "badge-ready" : "badge-bridge"}">${ready ? "已就绪" : "待桥接"}</span>
+          <span class="badge ${ready ? "badge-ready" : "badge-bridge"}">${statusLabels[TRACK_ORDER.indexOf(tr)]}</span>
         </div>
         <h4>${tEps.length} 题 · ${esc(info.robot)}</h4>
         <div class="track-meta">
@@ -405,10 +508,11 @@ function renderTrackCards() {
   $$(".track-card").forEach((el) => {
     el.addEventListener("click", () => {
       const tr = el.dataset.trackCard;
+      state.facet="all";state.search=$("#searchInput").value="";
       state.filterTrack = state.filterTrack === tr ? "all" : tr;
       syncFilterControls();
       renderTrackCards();
-      renderExplorer();
+      renderExplorer();$("#explorer").scrollIntoView();
     });
   });
 }
@@ -445,14 +549,13 @@ function renderPreviewHTML(ep) {
     <div class="preview-placeholder">
       <div style="font-family:var(--font-mono);font-weight:700;color:#CBD5E1;margin-bottom:4px;">${esc(TRACK_SHORT[ep.track])}</div>
       <div>${esc(epTitle(ep))}</div>
-      <div style="font-size:11px;margin-top:4px;opacity:0.75;">原生 3D 米制深度可用（需启动对应仿真环境渲染）</div>
+      <div style="font-size:11px;margin-top:4px;opacity:0.75;">${previewCaption(ep)}</div>
     </div>`;
 }
 
 function renderExplorer() {
   const list = getFilteredEpisodes();
-  $("#explorerCountDesc").textContent = `当前显示 ${list.length} / 100 题 · 已勾选 ${state.selected.size} 题 · 当前深度模态：${state.depthMode}`;
-
+  renderKPIs();
   if (state.viewMode === "table") {
     let rows = "";
     for (const ep of list) {
@@ -507,6 +610,7 @@ function renderExplorer() {
               <span class="badge badge-${ep.difficulty}">${DIFF_LABELS[ep.difficulty]}</span>
               <span class="badge badge-status-${r.status}">${r.status}${r.steps ? ` · ${r.steps}st` : ""}</span>
             </div>
+            <div class="frameLabel">${getStage(ep)} · ${previewCaption(ep)}</div>
             <div class="task-title">${esc(epTitle(ep))}</div>
             <p class="task-instr" title="${esc(epInstruction(ep))}">${esc(epInstruction(ep))}</p>
             <div class="task-caps">${caps}</div>
@@ -517,7 +621,7 @@ function renderExplorer() {
                 <button class="btn-xs fail" data-qstat="fail" data-id="${ep.id}" title="标记为失败">Fail ✗</button>` : `<span style="font-size:11px;color:var(--muted);">只读浏览</span>`}
               </div>
               <div style="display:flex;gap:4px;">
-                ${state.canWrite && ep.track === "maniskill3" ? `<button class="btn-xs" data-smoke="${ep.id}" title="立即在服务器运行 ManiSkill3 System 1 闭环测试">▶ 冒烟</button>` : ""}
+                ${state.canWrite && smokeAllowed(ep) ? `<button class="btn-xs" data-smoke="${ep.id}" title="立即在服务器运行 ManiSkill3 System 1 闭环测试">▶ 冒烟</button>` : ""}
                 <button class="btn-xs" data-open="${ep.id}">详情 / 命令</button>
               </div>
             </div>
@@ -556,24 +660,18 @@ function renderAblationTable() {
   const eps = state.manifest.episodes;
   let html = `<table class="data-table"><thead><tr><th>轨道</th><th>题数</th>`;
   for (const m of DEPTH_MODES) html += `<th><code>${m}</code></th>`;
-  html += `<th>已有实证参考基线</th></tr></thead><tbody>`;
+  html += `<th>当前工作台支持范围</th></tr></thead><tbody>`;
 
-  const refs = {
-    libero_pro1: "PRO1 Swap20: GT 75% · Stereo 75% · DAV2 40% · No-Depth 0%",
-    libero_dynamic: "Dyn 108 V4: GT 83.3% (L10 drawer 48.1%); 0.06 No-Depth 41.7%",
-    maniskill3: "已验证 S1 跨引擎闭环 (StackCube 3mm 定位，待接双视角+cuRobo)",
-    robodojo: "DepthRSI: insert_tubes GT 80% vs DAV2 55%; deposit_coin 70% vs 35%",
-    roboarc: "DepthRSI buzz-wire depth-only: 3/5 (02/07/10 Pass); VLA 约 0%",
-  };
-
+  const refs=Object.fromEntries(TRACK_ORDER.map((t,i)=>[t,["GT 深度与 GT 分割","GT 深度，可选视觉分割","重置与感知，叠块可局部诊断","双臂与原生分数待接入","标准模式回放待接入"][i]]));
+  const results=activeResults();
   for (const tr of TRACK_ORDER) {
     const tEps = eps.filter((e) => e.track === tr);
     html += `<tr><td><span class="badge badge-${tr}">${TRACK_SHORT[tr]}</span></td><td>${tEps.length}</td>`;
     for (const m of DEPTH_MODES) {
-      const b = state.results[m] || {};
+      const b = results[m] || {};
       const passN = tEps.filter((e) => b[e.id]?.status === "pass").length;
       const testedN = tEps.filter((e) => b[e.id]?.status === "pass" || b[e.id]?.status === "fail").length;
-      html += `<td>${testedN ? `<strong>${passN}/${testedN}</strong> (${((100 * passN) / testedN).toFixed(0)}%)` : '<span style="color:#94A3B8;">0/0</span>'}</td>`;
+      html += `<td>${testedN ? `<strong>${passN}/${testedN}</strong> (${((100 * passN) / testedN).toFixed(0)}%)` : '<span style="color:#94A3B8;">未判分</span>'}</td>`;
     }
     html += `<td style="color:var(--ink-2);font-size:12px;">${refs[tr]}</td></tr>`;
   }
@@ -582,94 +680,55 @@ function renderAblationTable() {
 }
 
 function buildCommandsForSelection(eps) {
-  const dm = $("#wbDepthMode").value;
-  const sm = $("#wbSegMode").value;
-  const lat = $("#wbS2Latency").value;
-  const port = $("#wbCuroboPort").value || "18829";
-  const subName = ($("#wbSubsetName").value || "dc100_selected").replace(/[^A-Za-z0-9_\-]/g, "_");
-  const repo = state.paths.repo_root || "/data1/xinhai/projects/depthcore-3system-dev";
-  const subDir = state.paths.subsets_dir || `${repo}/benchmarks/depthcore_bench100/subsets`;
-
-  const blocks = [];
-  const byTrack = {};
-  for (const e of eps) (byTrack[e.track] ||= []).push(e);
-
-  if (byTrack.libero_pro1?.length) {
-    const dmFlag = dm === "stereo" ? "real_stereo" : dm === "mono_dav2" ? "mono_aligned" : dm;
-    blocks.push({
-      track: "libero_pro1",
-      count: byTrack.libero_pro1.length,
-      cmd: `# Track A · LIBERO-PRO 1.0 (${byTrack.libero_pro1.length} 题，请先点击左侧“保存当前勾选子集到服务器”)\n` +
-        `cd ${repo}\n` +
-        `source /data1/xinhai/projects/libero-dynamic-opt/env.sh\n` +
-        `"$LIBERO_DYNAMIC_PY" manipulation/libero_pro/run_pro1_unified.py \\\n` +
-        `  --spec-file ${subDir}/${subName}_pro1_spec.json \\\n` +
-        `  --depth-mode ${dmFlag} --seg-mode ${sm} --curobo-port ${port} \\\n` +
-        `  --output-dir outputs/dc100_${subName}_pro1_${dm}`,
-    });
+  const p=params(), blocks=[], dm=p.depth_mode, sm=p.seg_mode;
+  const slug=state.version+"_"+($("#wbSubsetName").value.replace(/[^A-Za-z0-9_-]/g,"_")||"selected");
+  const prologue=['# Bash · 在 depthcore-3system-dev 仓库根目录执行','(','set -e','source ../libero-dynamic-opt/env.sh'];
+  const cmd=(track,rows,lines)=>blocks.push({track,count:rows.length,cmd:lines.join("\n")});
+  const split=(arr,key)=>{const m=new Map();for(const e of arr){let k=key(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return [...m.values()]};
+  for(const [i,t] of TRACK_ORDER.entries()){
+    const rows=eps.filter(e=>e.track===t);
+    if(!rows.length)continue;
+    const port=p.curobo_port;
+    if(i>=3){cmd(t,rows,["# "+(i===3?"双臂控制和官方判分":"标准模式控制和轨迹回放")+"尚待桥接。请先下载条件清单。"]);continue}
+    if(i<2&&(!Number.isInteger(port)||port<0||port>65535||!$("#wbCuroboPort").value)){
+      cmd(t,rows,["# 请输入有效的 cuRobo 端口（0 表示关闭）。"]);continue;
+    }
+    if((i<2&&dm!=="gt")||(i!==1&&sm!=="gt")||(i===2&&!["gt","no_depth"].includes(dm))){
+      cmd(t,rows,["# 此入口不支持当前深度与分割组合。请改选 GT 或下载实验计划。"]);continue;
+    }
+    const lines=prologue.slice();
+    if(i===0){
+      lines.push('export LIBERO_PRO_REPO="$LIBERO_DYNAMIC_OPT_ROOT/LIBERO-PRO1"','export LIBERO_CONFIG_PATH="$LIBERO_DYNAMIC_OPT_ROOT/.libero_pro1"');
+      for(const group of split(rows,e=>e.max_steps)){
+        const steps=group[0].max_steps;
+        const spec=group.map(e=>({episode_id:e.id,suite:e.suite,task_id:e.task_id,seed:e.seed,perturbation:e.perturbation||e.suite.split("_").pop()}));
+        lines.push('"$LIBERO_DYNAMIC_PY" manipulation/libero_pro/run_pro1_unified.py --spec-json <(printf %s '+ "'" +JSON.stringify(spec)+"')"+
+         ' --max-steps '+steps+' --curobo-port '+port+' --out outputs/'+slug+'_pro1_'+steps+'_gt.json');
+      }
+    }else if(i===1){
+      const valid=rows.filter(e=>!e.allow_formal_subset);
+      if(valid.length<rows.length)lines.push("# 保护正式集，跳过 "+rows.filter(e=>e.allow_formal_subset).map(e=>e.id).join(", ")+"。仅在清单中保留。");
+      for(const group of split(valid,e=>[e.speed_mps,e.seed,e.init_state_id,e.max_steps].join("_"))){
+        const e=group[0];
+        const path=[slug,"dyn",sm,e.speed_mps,e.seed,e.init_state_id,e.max_steps,p.s2_latency_seconds+"s"].join("_");
+        lines.push('"$LIBERO_DYNAMIC_PY" manipulation/libero_dynamic/run_dynamic_adapter.py --libero-root "$LIBERO_DYNAMIC_ROOT" --forbid-item-ids-file "$LIBERO_DYNAMIC_ROOT/subsets/balanced-mini/item_ids.json" '+
+          group.map(x=>"--item-id "+x.item_id).join(" ")+" --vlm --s2-effort low --s1-mode pipelined --latency-source fixed --s1-latency-seconds 0.02 --s2-latency-seconds "+p.s2_latency_seconds+
+          " --speed-mps "+e.speed_mps+" --seed "+e.seed+" --init-state-id "+e.init_state_id+" --max-steps "+e.max_steps+
+          " --seg-mode "+sm+" --curobo-port "+port+" --output-dir outputs/"+path);
+      }
+    }else{
+      const ready=rows.filter(e=>!e.asset_check);
+      lines.splice(3,1,"# 仅检查重置与感知。结果不计入任务分数。");
+      if(ready.length!==rows.length) lines.push("# 跳过待补资产的条件。");
+      if(ready.length) lines.push(".envs/maniskill3/bin/python - <<'PY'","import sys",
+        'sys.path[:0] = ["benchmarks/depthcore_bench100/adapters","manipulation","manipulation/libero_pro","manipulation/libero_dynamic"]',
+        "from maniskill3_bridge import ManiSkill3DepthCoreEnv",
+        "for eid,seed,limit in "+JSON.stringify(ready.map(e=>[e.env_id,e.seed,e.max_steps]))+":",
+        '    env=ManiSkill3DepthCoreEnv(eid,seed=seed,max_steps=limit,depth_mode="'+dm+'")',
+        "    try:",'        print(eid,seed,list(env.perceive()["objects"]))',"    finally:","        env.close()","PY");
+    }
+    lines.push(")");cmd(t,rows,lines);
   }
-
-  if (byTrack.libero_dynamic?.length) {
-    const needFormal = byTrack.libero_dynamic.some((e) => e.allow_formal_subset);
-    const speeds = [...new Set(byTrack.libero_dynamic.map((e) => e.speed_mps))];
-    blocks.push({
-      track: "libero_dynamic",
-      count: byTrack.libero_dynamic.length,
-      cmd: `# Track B · LIBERO-Dynamic (${byTrack.libero_dynamic.length} 题, speeds=${speeds.join(",")})\n` +
-        `cd ${repo}\n` +
-        `source /data1/xinhai/projects/libero-dynamic-opt/env.sh\n` +
-        `"$LIBERO_DYNAMIC_PY" manipulation/libero_dynamic/run_dynamic_adapter.py \\\n` +
-        `  --item-ids-file ${subDir}/${subName}_dynamic_item_ids.json \\\n` +
-        `  --vlm --s2-effort low --s1-mode pipelined --latency-source fixed \\\n` +
-        `  --s2-latency-seconds ${lat} --s1-latency-seconds 0.02 --seg-mode ${sm} \\\n` +
-        `  --curobo-port ${port} ${needFormal ? "--allow-formal-subset " : ""}\\\n` +
-        `  --output-dir outputs/dc100_${subName}_dyn_${dm}`,
-    });
-  }
-
-  if (byTrack.maniskill3?.length) {
-    const msList = byTrack.maniskill3.map((e) => `(${JSON.stringify(e.env_id)}, ${e.seed})`).join(", ");
-    const msDm = dm === "no_depth" ? "no_depth" : "gt";
-    blocks.push({
-      track: "maniskill3",
-      count: byTrack.maniskill3.length,
-      cmd: `# Track C · ManiSkill3 (${byTrack.maniskill3.length} 题, SAPIEN 3 / Franka Panda)\n` +
-        `${repo}/.envs/maniskill3/bin/python -c '\n` +
-        `import sys; sys.path.insert(0, "${repo}/benchmarks/depthcore_bench100/adapters")\n` +
-        `from maniskill3_bridge import ManiSkill3DepthCoreEnv\n` +
-        `for eid, sd in [${msList}]:\n` +
-        `    env = ManiSkill3DepthCoreEnv(eid, seed=sd, depth_mode="${msDm}")\n` +
-        `    pkt = env.perceive()\n` +
-        `    print(eid, sd, "table_z=", round(pkt["floor_z_m"], 4), "objs=", list(pkt["objects"].keys()))\n` +
-        `    env.close()\n'`,
-    });
-  }
-
-  if (byTrack.robodojo?.length) {
-    const tasks = [...new Set(byTrack.robodojo.map((e) => e.task_name))].join(", ");
-    blocks.push({
-      track: "robodojo",
-      count: byTrack.robodojo.length,
-      cmd: `# Track D · RoboDojo (${byTrack.robodojo.length} 题: ${tasks})\n` +
-        `# 使用本机 RoboDojo-official 环境与 arx_x5_rgbd_local.yml (需接入 RoboDojoEnvBridge)\n` +
-        `cd /data/xinhai/projects/DepthRSI/RoboDojo-official\n` +
-        `# env_cfg: env_cfg/arx_x5_rgbd_local.yml | layouts: 10, 11, 12`,
-    });
-  }
-
-  if (byTrack.roboarc?.length) {
-    const t0 = byTrack.roboarc[0].task_id;
-    blocks.push({
-      track: "roboarc",
-      count: byTrack.roboarc.length,
-      cmd: `# Track E · RoboARC (${byTrack.roboarc.length} 题, 单臂 Franka + Robotiq 2F-85, 3-cam 米制深度)\n` +
-        `docker run --rm --gpus '"device=0"' \\\n` +
-        `  -v /data/xinhai/projects/DepthRSI/roboARC:/workspace/roboarc:ro \\\n` +
-        `  -e PYTHONPATH=/workspace/roboarc ghcr.io/mll-lab-nu/roboarc:2.2.0 \\\n` +
-        `  python3 -c "import roboarc; env=roboarc.make('${t0}', renderer='nyx', depth=True, rules='standard'); obs,_=env.reset(); print(list(obs['depth'].keys())); env.close()"`,
-    });
-  }
-
   return blocks;
 }
 
@@ -681,7 +740,7 @@ function renderWorkbench() {
 
   const blocks = buildCommandsForSelection(chosen);
   if (!blocks.length) {
-    $("#wbCommandsHost").innerHTML = `<div style="padding:18px;background:var(--surface-alt);border-radius:10px;color:var(--muted);font-size:13px;">请先在「100 题任务浏览器」中勾选题目，或点击快捷选题（例如 <strong>🔥 Dynamic 短板 14 题</strong>、<strong>🧪 快速冒烟 10 题</strong>）。</div>`;
+    $("#wbCommandsHost").innerHTML='<p class="section-desc">在任务库勾选回合后，可下载带参数的子集或复制支持的命令。</p>';
     return;
   }
 
@@ -705,7 +764,7 @@ function renderWorkbench() {
 
 function renderJobs() {
   if (!state.jobs.length) {
-    $("#jobsHost").innerHTML = `<div style="color:var(--muted);">暂无在线冒烟任务。点击任意 ManiSkill3 题目上的“▶ 冒烟”即可直接触发。</div>`;
+    $("#jobsHost").innerHTML = `<div style="color:var(--muted);">暂无在线冒烟任务。在 StackCube 详情页可触发 S1 诊断。</div>`;
     return;
   }
   const rows = [...state.jobs]
@@ -747,7 +806,7 @@ function openDetailModal(epId) {
   if (p.rgb || p.depth || p.gif) {
     previewHTML = `<div class="modal-previews">`;
     if (p.rgb) previewHTML += `<div><div style="font-size:12px;font-weight:600;margin-bottom:4px;">RGB 观测视图</div><img src="${p.rgb}" alt="RGB" /></div>`;
-    if (p.depth) previewHTML += `<div><div style="font-size:12px;font-weight:600;margin-bottom:4px;">米制深度视图 (Turbo Colormap)</div><img src="${p.depth}" alt="Depth" /></div>`;
+    if (p.depth) previewHTML += `<div><div style="font-size:12px;font-weight:600;margin-bottom:4px;">米制深度伪彩色图</div><img src="${p.depth}" alt="Depth" /></div>`;
     if (!p.rgb && p.gif) previewHTML += `<div style="grid-column:1/-1;"><div style="font-size:12px;font-weight:600;margin-bottom:4px;">官方任务动态预览 (GIF)</div><img src="${p.gif}" alt="GIF" /></div>`;
     previewHTML += `</div>`;
   }
@@ -767,9 +826,10 @@ function openDetailModal(epId) {
       <button class="btn-secondary" id="closeModalBtn">关闭</button>
     </div>
 
+    <p class="frameLabel">${getStage(ep)} · ${previewCaption(ep)}</p>
     ${previewHTML}
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;">
+    <div class="modal-details">
       <div style="border:1px solid var(--border);border-radius:10px;padding:12px;">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px;">测试结果 (模态：<code>${esc(state.depthMode)}</code>)${state.canWrite ? "" : ' <span style="font-weight:500;color:var(--muted);">· 只读</span>'}</div>
         <div class="form-row">
@@ -788,7 +848,7 @@ function openDetailModal(epId) {
         <div class="form-row"><label>备注 / 失败归因</label><textarea id="mNotes" rows="2" ${state.canWrite ? "" : "disabled"}>${esc(r.notes || "")}</textarea></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${state.canWrite ? `<button class="btn-primary" id="mSaveBtn">保存到本地</button>` : `<span style="font-size:12px;color:var(--muted);">${state.staticMode ? "公开只读版：仅管理员可通过维护端更新并发布" : "请先点击右上角“🔒 管理员解锁”修改记录"}</span>`}
-          ${state.canWrite && ep.track === "maniskill3" ? `<button class="btn-secondary" id="mSmokeBtn">▶ 在线运行 System 1 闭环测试</button>` : ""}
+          ${state.canWrite && smokeAllowed(ep) ? `<button class="btn-secondary" id="mSmokeBtn">▶ 在线运行 System 1 闭环测试</button>` : ""}
         </div>
       </div>
 
@@ -830,12 +890,14 @@ function closeDetailModal() {
 }
 
 function syncFilterControls() {
+  $("#trackSelect").value=state.filterTrack;$("#facetSelect").value=state.facet;
   $$("#diffPills .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.diff === state.filterDiff));
   $$("#statusPills .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.status === state.filterStatus));
 }
 
 function renderAll() {
   if (!state.manifest) return;
+  renderScope();
   renderKPIs();
   renderMatrixAndTracks();
   renderExplorer();
@@ -854,15 +916,9 @@ function applyPreset(name) {
     for (const e of getFilteredEpisodes()) state.selected.add(e.id);
   } else if (name === "all_100") {
     for (const e of eps) state.selected.add(e.id);
-  } else if (name === "ready_68") {
-    state.selected.clear();
-    for (const e of eps) if (["libero_pro1", "libero_dynamic", "maniskill3"].includes(e.track)) state.selected.add(e.id);
-  } else if (name === "dynamic_hard_14") {
-    state.selected.clear();
-    for (const e of eps) if (e.track === "libero_dynamic" && e.difficulty === "hard") state.selected.add(e.id);
-  } else if (name === "ms3_hard_12") {
-    state.selected.clear();
-    for (const e of eps) if (e.track === "maniskill3" && e.difficulty === "hard") state.selected.add(e.id);
+  } else if (["paired","contrast","libero","stack"].includes(name)){
+    const include=e=>({paired:e.speed_group,contrast:e.contrast_group,libero:TRACK_ORDER.indexOf(e.track)<2&&!e.allow_formal_subset,stack:e.env_id==="StackCube-v1"})[name];
+    state.selected=new Set(eps.filter(include).map(e=>e.id));
   } else if (name === "smoke_10") {
     state.selected.clear();
     for (const tr of TRACK_ORDER) {
@@ -878,6 +934,13 @@ function applyPreset(name) {
 }
 
 function bindEvents() {
+  $$("[data-ver]").forEach(b=>b.onclick=()=>{if(state.version!==b.dataset.ver)switchVersion(b.dataset.ver)});
+  $("#fullDownload").onclick=()=>exportJSON(bundle(activeEpisodes()),"manifest");
+  $("#subsetDownload").onclick=()=>selectedEpisodes().length ? exportJSON(bundle(selectedEpisodes(),true),$("#wbSubsetName").value.replace(/[^A-Za-z0-9_-]/g,"_")||"subset") : showToast("请先勾选题目");
+  $("#trackSelect").onchange=e=>{state.filterTrack=e.target.value;state.facet="all";syncFilterControls();renderTrackCards();renderExplorer()};
+  $("#facetSelect").onchange=e=>{state.facet=e.target.value;state.filterTrack="all";syncFilterControls();renderTrackCards();renderExplorer()};
+  $("#wbSegMode").onchange=renderExplorer;
+
   $("#globalDepthMode").addEventListener("change", (e) => {
     state.depthMode = e.target.value;
     $("#wbDepthMode").value = state.depthMode;
@@ -928,6 +991,7 @@ function bindEvents() {
     b.addEventListener("click", () => applyPreset(b.dataset.preset));
   });
   $("#clearFiltersBtn").addEventListener("click", () => {
+    state.facet = "all";
     state.filterTrack = "all";
     state.filterDiff = "all";
     state.filterStatus = "all";
@@ -963,7 +1027,7 @@ function bindEvents() {
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         name: $("#wbSubsetName").value || "dc100_selected",
-        episode_ids: Array.from(state.selected),
+        version:state.version, requested_parameters:params(), episode_ids: Array.from(state.selected),
       }),
     });
     const data = await res.json();
@@ -990,11 +1054,7 @@ function bindEvents() {
   $("#refreshJobsBtn").addEventListener("click", pollJobsSoon);
 
   $("#exportResultsJsonBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state.results, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `depthcore_bench100_results_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
+    exportJSON({version:state.manifest.version,results:activeResults()},"results");
   });
 
   $("#resetModeResultsBtn").addEventListener("click", async () => {
@@ -1002,11 +1062,11 @@ function bindEvents() {
       showToast("请先点击右上角“🔒 管理员解锁”输入口令");
       return;
     }
-    if (!confirm(`确定清空 depth_mode="${state.depthMode}" 的所有本地测试记录吗？`)) return;
+    if (!confirm(`确定清空 depth_mode="${state.depthMode}" 的本版本记录吗？`)) return;
     const res = await fetch("api/results/reset", {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ depth_mode: state.depthMode }),
+      body: JSON.stringify({ depth_mode: state.depthMode,version:state.version }),
     });
     const data = await res.json();
     if (res.ok && data.ok) {
@@ -1036,7 +1096,5 @@ async function pollVersion() {
 
 bindEvents();
 fetchBenchmark().then(() => {
-  // Default pre-select "Smoke 10" so workbench is immediately populated and useful
-  applyPreset("smoke_10");
   pollVersion();
-});
+ }).catch(err=>{$("#summary").textContent="清单加载失败，请刷新重试。";console.error(err)});

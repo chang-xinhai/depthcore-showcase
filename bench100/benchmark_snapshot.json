@@ -1,66 +1,40 @@
 {
-  "generated_at": "2026-12-10T13:46:12Z",
+  "generated_at": "2026-12-12T16:07:27Z",
   "static_readonly": true,
   "manifest": {
     "name": "DepthCore-Bench-100",
     "version": "1.0.0",
-    "description": "100-episode multi-simulator, metric-depth-centric benchmark tailored for DepthCore 3-System (S2 <-> S1 <-> S0) evaluation across Easy/Medium/Hard/Frontier tiers, reusing official graders from LIBERO-PRO 1.0, LIBERO-Dynamic, ManiSkill3, RoboDojo, and RoboARC.",
-    "design_principles": [
-      "Metric Depth Core: every track provides native metric depth + camera intrinsics/extrinsics and supports depth ablations (GT vs Stereo/NSL vs Mono-DAV2 vs No-Depth).",
-      "3-System Decoupling: stresses S2 semantic planning/disambiguation, S1 closed-loop 3D depth geometry/tracking/articulation, and S0 collision-free motion/IK.",
-      "Difficulty Stratification: 16 Easy (sanity & No-Depth collapse), 26 Medium (OOD/spatial/6-DoF), 48 Hard (dynamic drawers/microwaves/push/mm-insertion/tool-use), 10 Frontier (conveyor/sub-mm keyway/3D spatial puzzles).",
-      "Embodiment Compatibility: 84/100 single-arm 7-DoF Franka Panda (zero arm-model gap) + 16/100 RoboDojo ARX-X5 cross-embodiment precision & conveyor track."
-    ],
+    "description": "V1 regression set",
     "tracks": {
       "libero_pro1": {
         "count": 20,
         "simulator": "MuJoCo (robosuite)",
         "robot": "franka_panda_7dof",
-        "depth_source": "native_mujoco_gt | foundation_stereo | dav2_mono | no_depth",
-        "seg_source": "gt | zero_prior",
-        "runner": "manipulation/libero_pro/run_pro1_unified.py",
-        "conda_env": "/data1/xinhai/projects/libero-dynamic-opt/envs/libero-dynamic",
-        "adapter_status": "ready_native"
+        "adapter_status": "runner"
       },
       "libero_dynamic": {
         "count": 24,
         "simulator": "MuJoCo (robosuite + dynamic friction carrier)",
         "robot": "franka_panda_7dof",
-        "depth_source": "native_mujoco_gt | foundation_stereo | dav2_mono | no_depth",
-        "seg_source": "gt | zero_prior",
-        "runner": "manipulation/libero_dynamic/run_dynamic_adapter.py",
-        "conda_env": "/data1/xinhai/projects/libero-dynamic-opt/envs/libero-dynamic",
-        "adapter_status": "ready_native"
+        "adapter_status": "runner"
       },
       "maniskill3": {
         "count": 24,
         "simulator": "SAPIEN 3 / PhysX GPU",
         "robot": "franka_panda_7dof_wristcam",
-        "depth_source": "native_sapien_int16_mm | no_depth | noisy",
-        "seg_source": "native_instance_seg | zero_prior",
-        "runner": "benchmarks/depthcore_bench100/adapters/maniskill3_bridge.py",
-        "conda_env": "/data1/xinhai/projects/depthcore-3system-dev/.envs/maniskill3",
-        "adapter_status": "ready_verified_live"
+        "adapter_status": "perception"
       },
       "robodojo": {
         "count": 16,
         "simulator": "Isaac Sim 5.1 / Isaac Lab 2.3",
         "robot": "dual_arx_x5_6dof",
-        "depth_source": "native_distance_to_image_plane | nsl | tradsl | dav2_mono | rgb_only",
-        "seg_source": "zero_prior_sam3 | isaac_semantic",
-        "runner": "/data/xinhai/projects/DepthRSI/RoboDojo-official (via RoboDojoEnvBridge + curobo_planner)",
-        "conda_env": "/data1/xinhai/projects/DepthRSI/envs/RoboDojo-official",
-        "adapter_status": "needs_arx_x5_env_bridge"
+        "adapter_status": "bridge_pending"
       },
       "roboarc": {
         "count": 16,
         "simulator": "MuJoCo 3.14.0 + Nyx ray-traced RGB + MuJoCo raster depth (0.004mm median)",
         "robot": "franka_panda_7dof_robotiq_2f85",
-        "depth_source": "native_mujoco_raster_float32_3cam",
-        "seg_source": "zero_prior_sam3 | depth_clustering (standard mode)",
-        "runner": "docker ghcr.io/mll-lab-nu/roboarc:2.2.0 (roboarc.make + EEPoseAction)",
-        "conda_env": "/data1/xinhai/projects/DepthRSI/envs/roboarc-harbor",
-        "adapter_status": "depth_and_eepose_verified_live_needs_docker_bridge"
+        "adapter_status": "bridge_pending"
       }
     },
     "episodes": [
@@ -1485,8 +1459,8 @@
           "cross_embodiment_x5"
         ],
         "previews": {
-          "rgb": "assets/previews/dojo_build_tower_rgb.png",
-          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "rgb": null,
+          "depth": null,
           "gif": null
         }
       },
@@ -1504,8 +1478,8 @@
           "cross_embodiment_x5"
         ],
         "previews": {
-          "rgb": "assets/previews/dojo_build_tower_rgb.png",
-          "depth": "assets/previews/dojo_build_tower_depth.png",
+          "rgb": null,
+          "depth": null,
           "gif": null
         }
       },
@@ -1799,7 +1773,7 @@
         "previews": {
           "rgb": null,
           "depth": null,
-          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+          "gif": null
         }
       },
       {
@@ -1899,7 +1873,7 @@
         "previews": {
           "rgb": null,
           "depth": null,
-          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+          "gif": null
         }
       },
       {
@@ -1939,7 +1913,7 @@
         "previews": {
           "rgb": null,
           "depth": null,
-          "gif": "assets/previews/arc_fiber-bundling-08.gif"
+          "gif": null
         }
       },
       {
@@ -1999,7 +1973,7 @@
         "previews": {
           "rgb": null,
           "depth": null,
-          "gif": "assets/previews/arc_hedgehog-in-cage-03.gif"
+          "gif": null
         }
       },
       {
@@ -2039,7 +2013,7 @@
         "previews": {
           "rgb": null,
           "depth": null,
-          "gif": "assets/previews/arc_fiber-bundling-08.gif"
+          "gif": null
         }
       },
       {
