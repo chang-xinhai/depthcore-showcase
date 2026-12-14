@@ -59,34 +59,37 @@ article .meters{max-width:none;margin:10px 0 4px}
 @media(max-width:780px){.hero .links .jump,#inspect.multi .tool input{grid-column:span 2}}
 </style></head>
 <body id="top"><header><nav><strong><i class="mark"></i>DepthCore &nbsp; / &nbsp; Bench-80</strong>
-<a href="#check">来源与取样</a><a href="#score">评测</a><a href="#claims">三项主实验</a><a href="#inspect">80 题清单</a><a class="lite" href="v3.html">原版 100 题 ↗</a><a class="linkback" href="./?version=v2">V2 工作台</a></nav></header>
+<a href="#check">来源与取样</a><a href="#score">评测</a><a href="#claims">三项主实验</a><a href="#inspect">80 题清单</a><a class="linkback" href="#archive">历史归档</a></nav></header>
 <main><section class="hero"><div><span class="eyebrow">DEPTHCORE　/　V3.1.1　·　2026.12.14</span>
-<h1>80 题精简集</h1><p>五个具身操作测试集，逐题展示指令、任务类型、原生通过条件和步数上限。点击初始画面可读取像素深度和三维坐标。</p>
+<h1>80 题主评测集</h1><p>五个具身操作测试集，逐题展示指令、任务类型、原生通过条件和步数上限。点击初始画面可读取像素深度和三维坐标。</p>
 <div class="links"><a class="jump" href="#inspect">浏览 80 题 ↓</a><button id="allCases">题目与判据 ↓</button><a class="xls" href="assets/DepthCore-Bench80.xlsx" download>Excel ↓</a><button id="mainFile">环境清单 ↓</button><button id="planFile">下载配对实验设计 ↓</button></div>
 <p class="small">80 / 80 已采集初始 RGB 和米制深度。三系统端到端成绩待测。</p></div>
 <figure class="heropics" id="hero"></figure></section>
-<section class="box band" id="check"><span class="eyebrow">01　/　取样与难度</span><div class="titleline"><h2>从 100 题精简到 80 题</h2><span>原有 40 个 LIBERO 基础编号全部保留</span></div>
+<section class="box band" id="check"><span class="eyebrow">01　/　取样与难度</span><div class="titleline"><h2>五个测试集，共 80 题</h2><span>20 + 24 + 12 + 16 + 8 = 80</span></div>
 <div aria-hidden="true" class="summarybar"><i style="flex:20;background:#554dd6"></i><i style="flex:24;background:#3076cc"></i><i style="flex:12;background:#217c76"></i><i style="flex:16;background:#bf7b24"></i><i style="flex:8;background:#73509b"></i></div>
-<div class="scroll"><table class="data"><thead><tr><th>来源</th><th>原版</th><th>精简版</th><th>保留的能力与条件</th></tr></thead><tbody id="checks">
-<tr><td>A · LIBERO-PRO</td><td>20</td><td>20</td><td>四个套件，各保留原始、换位、换物、改写和改目标。</td></tr>
-<tr><td>B · LIBERO-Dynamic</td><td>24</td><td>24</td><td>保留 24 个不同任务，每种运动类型和每档速度仍各 8 题。</td></tr>
-<tr><td>C · ManiSkill3</td><td>24</td><td>12</td><td>12 种桌面任务各取一个初态。种子 8 和 9 分别用 5 次和 7 次。</td></tr>
-<tr><td>D · RoboDojo</td><td>16</td><td>16</td><td>泛化 5、记忆 2、精度 3、长程 3、开放指令 3。</td></tr>
-<tr><td>E · RoboARC</td><td>16</td><td>8</td><td>三维套环、出笼、转板和纤维穿引各 2 题。每类保留一题较易、一题中等或困难。</td></tr>
+<div class="scroll"><table class="data"><thead><tr><th>来源</th><th>主集题数</th><th>保留的能力与条件</th></tr></thead><tbody id="checks">
+<tr><td>A · LIBERO-PRO</td><td>20</td><td>四个套件，各保留原始、换位、换物、改写和改目标。</td></tr>
+<tr><td>B · LIBERO-Dynamic</td><td>24</td><td>保留 24 个不同任务，每种运动类型和每档速度仍各 8 题。</td></tr>
+<tr><td>C · ManiSkill3</td><td>12</td><td>12 种桌面任务各取一个初态。种子 8 和 9 分别用 5 次和 7 次。</td></tr>
+<tr><td>D · RoboDojo</td><td>16</td><td>泛化 5、记忆 2、精度 3、长程 3、开放指令 3。</td></tr>
+<tr><td>E · RoboARC</td><td>8</td><td>三维套环、出笼、转板和纤维穿引各 2 题。每类保留一题较易、一题中等或困难。</td></tr>
 </tbody></table></div>
-<p class="notice">三个已有历史对照的分组原样保留。ManiSkill3 的种子和 RoboARC 的几何变体减少，精简前后实际成功率能否保持一致仍需实测。</p>
+<p class="notice">主集只统计 80 题。题卡标有主集序号，V3 编号用于追溯原题。备选题和配对实验单独列出，不计入主集。</p>
 <p class="small">V3.1.1 初态修订　PickCube 的 045（种子 8）重置后位置误差约 15 mm，已经落在 25 mm 的成功阈值内，空操作后仍通过。主集和 Q1 同步改用 046（种子 9）。045 仅留作检查，不能作为有效策略成绩。</p>
 <details><summary>难度复核与可比范围</summary>
-<p>两个 LIBERO 分组与 RoboDojo 共 60 题未动。V3 的基础编号回查中，静态和动态分组相对历史参考池的平均绝对偏差分别为 0.67 和 1.92 个百分点。只看换位或匹配所选速度时，偏差分别为 6.33 和 6.15 个百分点。RoboDojo 在 25 条复核记录上的平均绝对偏差为 1.76 分。以上衡量抽样偏差，不代表模型成绩。</p>
+<p>历史版本共 100 题。ManiSkill3 从 24 题减少至 12 题，RoboARC 从 16 题减少至 8 题。两个 LIBERO 分组与 RoboDojo 共 60 题未动。V3 的基础编号回查中，静态和动态分组相对历史参考池的平均绝对偏差分别为 0.67 和 1.92 个百分点。只看换位或匹配所选速度时，偏差分别为 6.33 和 6.15 个百分点。RoboDojo 在 25 条复核记录上的平均绝对偏差为 1.76 分。以上衡量抽样偏差，不代表模型成绩。</p>
 <p>RoboARC 的五档原始评级从易到难由 1、4、3、4、4 题变为 1、2、1、2、2 题。合并前三档后，较易、中等、困难仍占 50%、25%、25%。保留 3 股与 16 股纤维对照。这些比例只适用于 RoboARC 分组。</p>
 <p>五个来源的题量比例已变。对比原版时应分别看各来源的原生分数，避免直接比较所有题的简单平均。验证种子稳定性或罕见失败时，可按需补回备选题。</p>
-<p><a href="v3.html#check">V3 选题与历史回查 ↗</a>　<a href="https://robodojo-benchmark.com/leaderboard?bench=sim">RoboDojo 公开成绩 ↗</a></p>
+<p><a href="archive-v3.html#check">V3 选题与历史回查 ↗</a>　<a href="https://robodojo-benchmark.com/leaderboard?bench=sim">RoboDojo 公开成绩 ↗</a></p>
 <button id="sensitivity">下载可选的 64 条 LIBERO 复测条件 ↓</button></details>
 <details id="pro"><summary>为什么保留 LIBERO-PRO 1.0？2.0 适合测什么？</summary>
 <p>本组有 4 个套件，每个套件各抽 1 道原始、换位、换物、改写和改目标题。这里的 20 题只覆盖 <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">1.0</a> 的部分设计，未单列环境扰动。已有 16 组原始对照，其中 8 组措辞或目标对照保持初态一致。现有仿真接口还能读取同帧 RGB、米制深度与标定，便于复核 Q1、Q3 和历史结果。</p>
 <p><a href="https://github.com/LIBERO-Pro-Team/LIBERO-Pro2.0">LIBERO-Pro2.0</a> 使用 32 个训练任务和 8 个留出任务，包含 22 类静态和 20 类运行时扰动。现有远程标准观测包含双视角 RGB 和机器人状态，未提供同口径真值深度。建议单列 2.0 的留出任务，分别报告静态泛化和运行时恢复。与原有 20 题直接合并会改变任务分布和得分含义。</p></details>
 <details id="reserve"><summary>查看移入备选的 20 题</summary><p>保留完整配置，按原题号即可与精简集拼回 V3。</p>
-<button id="reserveFile">下载备选 20 题 ↓</button><ul id="omitted"></ul></details></section>
+<button id="reserveFile">下载备选 20 题 ↓</button><ul id="omitted"></ul></details>
+<details id="archive"><summary>历史归档与旧版工作台</summary>
+<p>旧版用于复核过往结果，当前评测请使用本页的 80 题主集。</p>
+<div class="links"><a href="archive-v3.html">V3 历史版 · 100 题 ↗</a><a href="archive-workbench.html?version=v2">V2 旧版工作台 ↗</a><a href="archive-workbench.html?version=v1">V1 旧版工作台 ↗</a></div></details></section>
 
 <section id="claims"><span class="eyebrow">02　/　研究主线</span><h2>同一题，改变一个关键条件</h2>
 <div class="grid">
@@ -384,6 +387,16 @@ function renderEvaluation(n,e,i){
 
 function heroProbe(){renderDepth($("hero"),pool.find(e=>e.id==="V3-010"),true)}
 
+function jumpToSection(){
+ const hash=location.hash.slice(1);
+ if(!hash)return;
+ const aliases={overview:"check",explorer:"inspect",ablation:"claims",workbench:"score",heroSection:"top"};
+ const dest=$(Object.hasOwn(aliases,hash)?aliases[hash]:hash);
+ if(!dest)return;
+ if(dest.tagName==="DETAILS")dest.open=true;
+ dest.scrollIntoView()
+}
+
 function draw(){
  const term=$("term").value.trim().toLowerCase(),source=$("source").value,q=$("claim").value;
  active=pool.filter(e=>matches(e)&&(!source||e.track===source)&&(!q||d.spec[q].ids.includes(e.id))&&(!term||(/^\d{1,3}$/.test(term)?e.id.endsWith(term.padStart(3,"0")):searchText(e).includes(term))));
@@ -392,7 +405,7 @@ function draw(){
  for(const e of active){
   const n=el("article");n.id=e.id;
   const row=el("div",undefined,"row"),i=keys.indexOf(e.track);
-  row.append(el("b",e.id+" · "+labels[i],"id"),el("small",e.feature+(e.speed_mps?" · "+Math.round(e.speed_mps*100)+" cm/s":"")));
+  row.append(el("b","第 "+(pool.indexOf(e)+1)+" / "+pool.length+" 题 · "+labels[i]+" · "+e.id,"id"),el("small",e.feature+(e.speed_mps?" · "+Math.round(e.speed_mps*100)+" cm/s":"")));
   n.append(row);renderTask(n,e,i);
   for(const k in qnames)if(d.spec[k].ids.includes(e.id))n.append(el("span",qnames[k],"flag"));
   if(e.roboarc_rating)n.append(el("span","上游评级 "+e.roboarc_rating,"flag"));
@@ -420,5 +433,5 @@ for(const e of d.reserve.episodes){
  const r=el("li",e.id+"　"+(e.id==="V3-045"?"[初始即成功，仅供检查] ":"")+e.summary_zh+"　"+(e.env_id?("种子 "+e.seed):e.feature+" · "+e.roboarc_rating));
  $("omitted").append(r)
 }
-setupFilters();summary();heroProbe();draw();if(location.hash&&$(location.hash.slice(1))){const dest=$(location.hash.slice(1));if(dest.tagName==="DETAILS")dest.open=true;dest.scrollIntoView()}
+setupFilters();summary();heroProbe();draw();jumpToSection();window.addEventListener("hashchange",jumpToSection);
 </script></body></html>

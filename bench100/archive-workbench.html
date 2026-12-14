@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta name="static-bench" content="1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>历史归档 · DepthCore-Bench-100 · 三系统评测与选题</title>
+  <link rel="stylesheet" href="styles.css?v=20261212" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="../" class="btn-xs" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="返回 DepthCore 主站">← DepthCore 主站</a>
+        <a class="brand" href="#top">
+          <span class="brand-dot"></span>
+          <span>历史归档 · Bench-100</span>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">选题分布</a>
+        <a href="#explorer">任务库</a>
+        <a href="#ablation">对照实验</a>
+        <a href="#workbench">测试工作台</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="mode-select-wrap" title="切换当前记录/生成命令所对应的深度模态">
+          <span>Depth:</span>
+          <select id="globalDepthMode">
+            <option value="gt">gt (米制真值)</option>
+            <option value="stereo">stereo (双目/NSL)</option>
+            <option value="mono_dav2">mono_dav2 (单目)</option>
+            <option value="no_depth">no_depth (无深度)</option>
+          </select>
+        </div>
+        <button class="cart-pill" id="jumpWorkbenchBtn">
+          <span>已选测试题</span>
+          <span id="selectedCountBadge">0</span>
+        </button>
+        <button class="btn-xs" id="adminBtn" title="管理员输入口令后可在本机维护结果与跑冒烟测试">🔒 管理员</button>
+        <div class="live-badge" id="liveBadge" title="本地清单或结果更新后自动刷新">
+          <span class="live-pulse"></span>
+          <span>Live Sync</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero" id="heroSection">
+      <div class="intro">
+        <div>
+          <div class="hero-eyebrow">DEPTHCORE  /  S2 · S1 · S0</div>
+          <h1>历史工作台 · 100 题</h1>
+          <a class="btn-secondary" style="display:inline-block;text-decoration:none" href="compact.html">返回当前主集 · 80 题 →</a>
+          <p id="summary">正在读取题库…</p>
+          <div class="versions" role="group" aria-label="选择题库版本">
+            <button data-ver="v2">V2 候选集</button><button data-ver="v1">V1 回归集</button>
+          </div>
+          <button class="btn-secondary" id="fullDownload">下载 100 题清单 ↓</button>
+          <p style="margin-top:12px"><a href="archive-v3.html">查阅 V3 历史归档</a></p>
+        </div>
+        <div id="sceneHost"></div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <!-- Section 1: Overview Matrix & Track Cards -->
+    <section id="overview">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">01 · OVERVIEW &amp; MATRIX</div>
+          <h2>五条轨道的选题分布</h2>
+          <p class="section-desc">难度由 DepthCore 团队标注。点击数字浏览对应题目，或切换版本查看抽样差异。</p>
+        </div>
+        <button class="btn-secondary" id="clearFiltersBtn">重置所有筛选</button>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">任务来源与难度</div>
+          <div id="matrixHost"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">选题依据与覆盖范围</div>
+          <div id="designHost" style="font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </div>
+
+      <div class="track-cards" id="trackCardsHost"></div>
+      <div id="compare"></div>
+      <details class="review"><summary>V1 选题复核 · 历史难题占比与测试集重合</summary>
+        <p>按基础任务回查历史批次，入选任务的成功率低于同批平均值。这里比较选题偏向，所有数值都来自过往实验，不计入当前版本成绩。</p>
+        <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>历史批次</th><th>全部</th><th>入选任务</th><th>其余任务</th></tr></thead>
+        <tbody><tr><td>PRO1 · V4 Swap</td><td>166/200 · 83.0%</td><td>55/85 · 64.7%</td><td>111/115 · 96.5%</td></tr>
+        <tr><td>Dynamic · R11</td><td>81/108 · 75.0%</td><td>27/48 · 56.3%</td><td>54/60 · 90.0%</td></tr>
+        <tr><td>Dynamic · R11 另一初态</td><td>78/108 · 72.2%</td><td>29/48 · 60.4%</td><td>49/60 · 81.7%</td></tr></tbody></table></div>
+        <p>V1 的 44 条 LIBERO 条件中，至少 24 条已有运行记录，包含 18 条静态开发记录、4 条动态开发记录和 2 条正式记录。V2 更换了 LIBERO 初态，正式独立评测前还要核对完整运行历史。</p>
+        <a href="review_v1.csv" download>下载 V1 逐题审核表（CSV） ↓</a>
+      </details>
+    </section>
+
+    <!-- Section 2: 100-Task Visual Explorer -->
+    <section id="explorer">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">02 · 100-EPISODE VISUAL GALLERY</div>
+          <h2>100 题任务库</h2>
+          <p class="section-desc" id="explorerCountDesc">正在加载全部 100 题...</p>
+        </div>
+        <div class="pill-group">
+          <button class="pill-btn active" data-preview="pair">RGB + Depth 并排</button>
+          <button class="pill-btn" data-preview="rgb">仅 RGB</button>
+          <button class="pill-btn" data-preview="depth">仅 Depth</button>
+          <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+          <button class="pill-btn active" data-view="grid">视觉卡片</button>
+          <button class="pill-btn" data-view="table">紧凑表格</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <select class="scope" id="trackSelect" aria-label="选择轨道"></select>
+          <select class="scope" id="facetSelect" aria-label="选择评测维度"></select>
+          <input class="search-input" id="searchInput" type="text" placeholder="搜索题号、任务名、指令或能力，例如 S2、插入、drawer" />
+          <div class="pill-group" id="diffPills">
+            <button class="pill-btn active" data-diff="all">全部难度</button>
+            <button class="pill-btn" data-diff="easy">Easy (16)</button>
+            <button class="pill-btn" data-diff="medium">Medium (26)</button>
+            <button class="pill-btn" data-diff="hard">Hard (48)</button>
+            <button class="pill-btn" data-diff="frontier">Frontier (10)</button>
+          </div>
+          <div class="pill-group" id="statusPills">
+            <button class="pill-btn active" data-status="all">全部状态</button>
+            <button class="pill-btn" data-status="untested">未测</button>
+            <button class="pill-btn" data-status="pass">Pass</button>
+            <button class="pill-btn" data-status="fail">Fail</button>
+          </div>
+        </div>
+        <div class="toolbar-row">
+          <span style="font-size:12px;color:var(--muted);font-weight:600;">快捷选题：</span>
+          <button class="preset-btn" data-preset="select_filtered">勾选当前筛选全部</button>
+          <button class="preset-btn" data-preset="smoke_10">每轨选 2 题</button>
+          <button class="preset-btn" data-preset="paired">同轨变速 12 题</button>
+          <button class="preset-btn" data-preset="contrast">目标对照 8 题</button>
+          <button class="preset-btn" data-preset="libero">LIBERO 开发条件</button>
+          <button class="preset-btn" data-preset="stack">叠块诊断</button>
+          <button class="preset-btn" data-preset="all_100">全部 100 题</button>
+          <button class="preset-btn" data-preset="clear_sel" style="color:var(--rose);">清空勾选</button>
+        </div>
+      </div>
+
+      <div id="explorerHost"></div>
+    </section>
+
+    <!-- Section 3: Depth Ablation Comparison -->
+    <section id="ablation">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">03 · METRIC DEPTH ABLATION DASHBOARD</div>
+          <h2>对照实验与分轨成绩</h2>
+          <p class="section-desc">成绩按所选版本分别记录。表内为通过数 / 已判分数，空缺、跳过和局部诊断不计入分母。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" id="exportResultsJsonBtn">导出结果 JSON</button>
+          <button class="btn-secondary" id="resetModeResultsBtn" style="color:var(--rose);">清空当前模态记录</button>
+        </div>
+      </div>
+      <div class="card protocols" id="protocols"></div>
+      <div class="card table-wrap" id="ablationTableHost"></div>
+      <details class="review"><summary>查看 V1 叠块诊断 · 4 次局部执行的官方判定</summary>
+      <p>仅使用 S1 固定抓放、真值分割与本地控制，未调用 S2 或 cuRobo 转运。两个技能均返回 ok，但方块没有叠上。采用 V1 的 220 步预算，V2 采用注册默认 50 步。</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>题号</th><th>输入</th><th>执行步数</th><th>水平偏差</th><th>官方完成</th></tr></thead><tbody>
+      <tr><td>051</td><td>GT</td><td>116</td><td>65.5 mm</td><td>否</td></tr><tr><td>052</td><td>GT</td><td>97</td><td>55.3 mm</td><td>否</td></tr>
+      <tr><td>051</td><td>无深度</td><td>127</td><td>86.1 mm</td><td>否</td></tr><tr><td>052</td><td>无深度</td><td>98</td><td>68.8 mm</td><td>否</td></tr></tbody></table></div></details>
+    </section>
+
+    <!-- Section 4: Interactive Testing Workbench -->
+    <section id="workbench">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow">04 · INTERACTIVE TESTING WORKBENCH</div>
+          <h2>测试工作台</h2>
+          <p class="section-desc">在开发仓库根目录使用 Bash，预先配置模型凭据和 cuRobo 服务。运行 LIBERO 会调用模型，可能产生费用。仅生成当前入口支持的命令。</p>
+        </div>
+      </div>
+
+      <div class="workbench-grid">
+        <div class="card">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:12px;">测试参数配置</div>
+          <div class="form-row">
+            <label>导出名称</label>
+            <input id="wbSubsetName" type="text" value="dc100_selected" />
+          </div>
+          <div class="form-row">
+            <label>深度输入</label>
+            <select id="wbDepthMode">
+              <option value="gt">gt (米制真值)</option>
+              <option value="stereo">stereo (FoundationStereo / NSL)</option>
+              <option value="mono_dav2">mono_dav2 (DAV2 单目)</option>
+              <option value="no_depth">no_depth (无深度基线)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>分割输入</label>
+            <select id="wbSegMode">
+              <option value="gt">gt (仿真器实例分割)</option>
+              <option value="zero_prior">zero_prior (GroundingDINO + SAM2/3)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>System 2 延迟 (--s2-latency-seconds，Dynamic 用)</label>
+            <select id="wbS2Latency">
+              <option value="1.0">1.0 s (标准)</option>
+              <option value="5.0">5.0 s (中延迟)</option>
+              <option value="10.0">10.0 s (高延迟压力)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>System 0 cuRobo RPC 端口 (--curobo-port)</label>
+            <input id="wbCuroboPort" type="number" min="0" max="65535" value="18829" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+            <button class="btn-primary" id="subsetDownload">下载所选题目与参数 ↓</button>
+            <button class="btn-secondary" id="saveSubsetBtn">保存至本地服务器</button>
+            <button class="btn-secondary" id="copyAllCmdsBtn">复制全部生成命令</button>
+          </div>
+          <div id="savedFilesBox" style="margin-top:12px;font-size:12px;color:var(--teal);word-break:break-all;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="font-weight:700;font-size:14.5px;">已选题目 &amp; 按轨道生成的执行命令</div>
+            <div id="wbSelectionSummary" style="font-size:12.5px;color:var(--muted);"></div>
+          </div>
+          <div id="wbCommandsHost"></div>
+
+          <div id="jobPanel" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="font-weight:700;font-size:13.5px;">本地 S1 叠块诊断 · 不计入成绩</div>
+              <button class="btn-xs" id="refreshJobsBtn">刷新状态</button>
+            </div>
+            <div id="jobsHost" style="font-size:12.5px;color:var(--muted);">暂无在线冒烟任务。点击任意 ManiSkill3 题目详情中的“▶ 在线运行闭环测试”即可直接从浏览器触发。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Episode Detail & Live Test Modal -->
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="任务详情" id="detailModal">
+    <div class="modal" id="detailModalInner"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js?v=20261212"></script>
+</body>
+</html>
