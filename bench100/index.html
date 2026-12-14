@@ -4,6 +4,10 @@
   <meta name="static-bench" content="1">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Published entry opens the shorter collection. Keep direct workbench and version links functional.
+    if (document.querySelector('meta[name="static-bench"]') && !location.search && !location.hash && location.pathname.endsWith('/bench100/')) location.replace('compact.html');
+  </script>
   <title>DepthCore-Bench-100 · 三系统评测与选题</title>
   <link rel="stylesheet" href="styles.css?v=20261212" />
 </head>
@@ -58,7 +62,7 @@
             <button data-ver="v2">V2 候选集</button><button data-ver="v1">V1 回归集</button>
           </div>
           <button class="btn-secondary" id="fullDownload">下载 100 题清单 ↓</button>
-          <p style="margin-top:12px"><a class="btn-secondary" style="text-decoration:none;display:inline-block" href="v3.html">查看 V3 候选集 · 难度与三项主实验 →</a></p>
+          <p style="margin-top:12px"><a class="btn-secondary" style="text-decoration:none;display:inline-block" href="compact.html">进入 80 题精简集 →</a> <a class="btn-secondary" style="text-decoration:none;display:inline-block" href="v3.html">查看 V3 候选集 · 难度与三项主实验 →</a></p>
         </div>
         <div id="sceneHost"></div>
       </div>
